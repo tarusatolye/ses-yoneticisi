@@ -2,9 +2,9 @@ import type { LanguageId } from "./types/ses";
 
 const TR: Record<string, string> = {
   appTitle: "Ses Yöneticisi",
-  appSubtitle: "Sistem ses mikseri, çıkış cihazları ve 10-bant ekolayzır",
+  appSubtitle: "Sistem ses mikseri, çıkış cihazları ve ekolayzır",
   navMixer: "Ses Mikseri",
-  navEq: "10-Bant EQ",
+  navEq: "Ekolayzır",
   navSettings: "Ayarlar",
   updateBanner: "Yeni sürüm: {v}",
   masterVolume: "Ana Ses",
@@ -16,8 +16,9 @@ const TR: Record<string, string> = {
   refresh: "Yenile",
   muted: "Sessiz",
   active: "Aktif",
-  equalizer: "10-Bant Ekolayzır",
+  equalizer: "Ekolayzır",
   eqFlat: "Sıfırla",
+  eqProfileOnly: "Yalnız Profil",
   eqConnectedNote: "Equalizer APO bağlı — değişiklikler sistem genelinde uygulanır.",
   eqUnavailableNote:
     "Canlı sistem geneli EQ için Windows'ta Equalizer APO (veya Linux'ta PipeWire) gerekir; profiller burada kaydedilir.",
@@ -30,7 +31,7 @@ const TR: Record<string, string> = {
 
 const EN: Record<string, string> = {
   appTitle: "Ses Yöneticisi",
-  appSubtitle: "System audio mixer, output switching, and 10-band equalizer",
+  appSubtitle: "System audio mixer, output switching, and equalizer",
   navMixer: "Audio Mixer",
   navEq: "10-Band EQ",
   navSettings: "Settings",
@@ -44,8 +45,9 @@ const EN: Record<string, string> = {
   refresh: "Refresh",
   muted: "Muted",
   active: "Active",
-  equalizer: "10-Band Equalizer",
+  equalizer: "Equalizer",
   eqFlat: "Reset",
+  eqProfileOnly: "Profile Only",
   eqConnectedNote: "Equalizer APO linked — changes apply system-wide.",
   eqUnavailableNote:
     "System-wide EQ requires Equalizer APO on Windows (or PipeWire on Linux); profiles are persisted locally.",

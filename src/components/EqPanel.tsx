@@ -6,6 +6,9 @@ import type { AudioState, EqProfile, LanguageId } from "../types/ses";
 
 const EQ_LABELS = ["31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
 
+const ICON = 16;
+const ICON_CIZGI = 2;
+
 interface Props {
   lang: LanguageId;
   audio: AudioState;
@@ -45,10 +48,10 @@ export const EqPanel: React.FC<Props> = ({ lang, audio, onAudioChange }) => {
       <div className="card stack">
         <div className="row-between wrap">
           <div className="inline-row">
-            <Sliders size={15} className="eq-icon" />
+            <Sliders size={ICON} strokeWidth={ICON_CIZGI} className="eq-icon" />
             <strong className="card-label">{t(lang, "equalizer")}</strong>
             <span className={`tarus-badge ${audio.equalizerAvailable ? "is-success" : "is-neutral"}`}>
-              {audio.equalizerBackend}
+              {audio.equalizerBackend === "ProfileOnly" ? t(lang, "eqProfileOnly") : audio.equalizerBackend}
             </span>
           </div>
           <div className="inline-row wrap gap-1">
@@ -67,7 +70,7 @@ export const EqPanel: React.FC<Props> = ({ lang, audio, onAudioChange }) => {
               className="tarus-button tarus-button-secondary is-kucuk"
               onClick={() => void saveEqProfile(activeProfile.id, new Array(10).fill(0)).then(onAudioChange)}
             >
-              <RotateCcw size={12} />
+              <RotateCcw size={ICON} strokeWidth={ICON_CIZGI} />
               <span>{t(lang, "eqFlat")}</span>
             </button>
           </div>

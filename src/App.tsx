@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import logoUrl from "./assets/ses-yoneticisi.svg";
 import { RefreshCw, Settings, Sliders, Volume2 } from "lucide-react";
 import { getAudioState, getSettings, isTauriRuntime, openExternal, openSettings, updateSettings } from "./api/tauri";
-import { AyarlarSayfasi, GenelBolumu, GuncellemeKarti, HakkindaBolumu, TemaBolumu, AyarSatiri, Anahtar } from "./components/ayarlar";
+import { AyarlarSayfasi, GenelBolumu, GuncellemeKarti, HakkindaBolumu, type UcuncuTaraf, TemaBolumu, AyarSatiri, Anahtar } from "./components/ayarlar";
 import { EqPanel } from "./components/EqPanel";
 import { MixerPanel } from "./components/MixerPanel";
 import { t } from "./i18n";
@@ -10,10 +10,21 @@ import { applyTheme, normalizeThemeId } from "./theme";
 import { checkForUpdate, downloadAndInstall, gunGectiMi, restart, type UpdateState } from "./updater";
 import type { AudioState, SesSettings } from "./types/ses";
 
+const ICON = 16;
+const ICON_CIZGI = 2;
+
 type TabId = "mixer" | "eq";
 
 const REPO_URL = "https://github.com/tarusatolye/ses-yoneticisi";
 const TERMS_URL = `${REPO_URL}/blob/main/KULLANIM-SOZLESMESI.md`;
+const UCUNCU_TARAF: UcuncuTaraf[] = [
+  { ad: "Tauri", lisans: "MIT / Apache-2.0", url: "https://github.com/tauri-apps/tauri" },
+  { ad: "React", lisans: "MIT", url: "https://github.com/facebook/react" },
+  { ad: "lucide-react", lisans: "ISC", url: "https://github.com/lucide-icons/lucide" },
+  { ad: "Tailwind CSS", lisans: "MIT", url: "https://github.com/tailwindlabs/tailwindcss" },
+  { ad: "serde / serde_json", lisans: "MIT / Apache-2.0", url: "https://github.com/serde-rs/serde" },
+  { ad: "windows (Rust)", lisans: "MIT / Apache-2.0", url: "https://github.com/microsoft/windows-rs" }
+];
 const isSettingsView = new URLSearchParams(window.location.search).get("view") === "settings";
 
 export const App: React.FC = () => {
@@ -135,6 +146,7 @@ export const App: React.FC = () => {
             depoUrl={REPO_URL}
             sozlesmeUrl={TERMS_URL}
             onBaglanti={(u) => void openExternal(u)}
+            ucuncuTaraf={UCUNCU_TARAF}
             guncelleme={
               <GuncellemeKarti
                 dil={lang}
@@ -152,8 +164,8 @@ export const App: React.FC = () => {
   }
 
   const navItems: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
-    { id: "mixer", label: t(lang, "navMixer"), icon: <Volume2 size={16} /> },
-    { id: "eq", label: t(lang, "navEq"), icon: <Sliders size={16} /> }
+    { id: "mixer", label: t(lang, "navMixer"), icon: <Volume2 size={ICON} strokeWidth={ICON_CIZGI} /> },
+    { id: "eq", label: t(lang, "navEq"), icon: <Sliders size={ICON} strokeWidth={ICON_CIZGI} /> }
   ];
 
   return (
@@ -185,7 +197,7 @@ export const App: React.FC = () => {
 
         <button type="button" className="nav-item" onClick={() => void openSettings()}>
           <span className="nav-item-left">
-            <Settings size={16} />
+            <Settings size={ICON} strokeWidth={ICON_CIZGI} />
             <span>{t(lang, "navSettings")}</span>
           </span>
         </button>
@@ -206,7 +218,7 @@ export const App: React.FC = () => {
               className="tarus-button tarus-button-secondary is-kucuk"
               onClick={() => void getAudioState().then(setAudio)}
             >
-              <RefreshCw size={13} />
+              <RefreshCw size={ICON} strokeWidth={ICON_CIZGI} />
               <span>{t(lang, "refresh")}</span>
             </button>
           </div>

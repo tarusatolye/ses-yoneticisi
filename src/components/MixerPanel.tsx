@@ -6,6 +6,9 @@ import type { AudioAppSession, AudioDeviceInfo, AudioState, LanguageId } from ".
 
 const dolu = (v: number) => ({ "--kaydirici-dolu": `${v}%` }) as React.CSSProperties;
 
+const ICON = 16;
+const ICON_CIZGI = 2;
+
 interface Props {
   lang: LanguageId;
   audio: AudioState;
@@ -75,7 +78,7 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
               className="tarus-icon-button"
               onClick={() => handleMaster(audio.masterVolume, !audio.masterMuted)}
             >
-              {audio.masterMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+              {audio.masterMuted ? <VolumeX size={ICON} strokeWidth={ICON_CIZGI} /> : <Volume2 size={ICON} strokeWidth={ICON_CIZGI} />}
             </button>
             <strong>{t(lang, "masterVolume")}</strong>
           </div>
@@ -98,7 +101,7 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
         <div className="row-between">
           <strong className="card-label">{t(lang, "outputDevice")}</strong>
           <button type="button" className="tarus-button tarus-button-secondary is-kucuk" onClick={onRefresh}>
-            <RefreshCw size={12} />
+            <RefreshCw size={ICON} strokeWidth={ICON_CIZGI} />
             <span>{t(lang, "refresh")}</span>
           </button>
         </div>
@@ -111,7 +114,7 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
               className={`device-btn ${d.isDefault ? "active" : ""}`}
             >
               <span className="inline-row">
-                <Speaker size={14} className="device-icon" />
+                <Speaker size={ICON} strokeWidth={ICON_CIZGI} className="device-icon" />
                 <span>{d.name}</span>
               </span>
               {d.isDefault && <span className="tarus-badge is-success">{t(lang, "active")}</span>}
@@ -124,7 +127,7 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
         <div className="row-between">
           <strong className="card-label">{t(lang, "inputDevice")}</strong>
           <button type="button" className="tarus-button tarus-button-secondary is-kucuk" onClick={onRefresh}>
-            <RefreshCw size={12} />
+            <RefreshCw size={ICON} strokeWidth={ICON_CIZGI} />
             <span>{t(lang, "refresh")}</span>
           </button>
         </div>
@@ -137,7 +140,7 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
               className={`device-btn ${d.isDefault ? "active" : ""}`}
             >
               <span className="inline-row">
-                <Mic size={14} className="device-icon" />
+                <Mic size={ICON} strokeWidth={ICON_CIZGI} className="device-icon" />
                 <span>{d.name}</span>
               </span>
               {d.isDefault && <span className="tarus-badge is-success">{t(lang, "active")}</span>}
@@ -151,7 +154,7 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
               className="tarus-icon-button"
               onClick={() => handleInput(audio.inputVolume, !audio.inputMuted)}
             >
-              {audio.inputMuted ? <MicOff size={16} /> : <Mic size={16} />}
+              {audio.inputMuted ? <MicOff size={ICON} strokeWidth={ICON_CIZGI} /> : <Mic size={ICON} strokeWidth={ICON_CIZGI} />}
             </button>
             <strong>{t(lang, "micVolume")}</strong>
           </div>
@@ -184,7 +187,7 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
                     className="tarus-icon-button is-kucuk"
                     onClick={() => handleSession(s.id, s.volume, !s.muted)}
                   >
-                    {s.muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+                    {s.muted ? <VolumeX size={ICON} strokeWidth={ICON_CIZGI} /> : <Volume2 size={ICON} strokeWidth={ICON_CIZGI} />}
                   </button>
                   <span>{s.name}</span>
                 </div>
