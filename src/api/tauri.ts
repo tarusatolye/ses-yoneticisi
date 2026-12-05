@@ -30,6 +30,9 @@ export async function getAudioState(): Promise<AudioState> {
       masterVolume: 64,
       masterMuted: false,
       devices: [{ id: "default", name: "Hoparlör (Realtek Audio)", isDefault: true, isInput: false }],
+      inputDevices: [{ id: "mic", name: "Mikrofon (Realtek Audio)", isDefault: true, isInput: true }],
+      inputVolume: 80,
+      inputMuted: false,
       sessions: [],
       equalizerBackend: "ProfileOnly",
       equalizerAvailable: false,
@@ -78,4 +81,14 @@ export async function openSettings(): Promise<void> {
     return;
   }
   await invoke("open_settings");
+}
+
+export async function setInputVolume(volume: number, muted: boolean): Promise<void> {
+  if (!isTauriRuntime()) return;
+  await invoke("set_input_volume", { volume, muted });
+}
+
+export async function setDefaultInputDevice(deviceId: string): Promise<void> {
+  if (!isTauriRuntime()) return;
+  await invoke("set_default_input_device", { deviceId });
 }

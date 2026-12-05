@@ -44,10 +44,49 @@ pub fn get_state(active_eq_profile_id: &str, eq_profiles: &[EqProfile]) -> Audio
         }
     }
 
+    let mut input_volume = 50;
+    let mut input_muted = false;
+    if let Ok(out) = Command::new("pactl").args(["get-source-volume", "@DEFAULT_SOURCE@"]).output() {
+        for token in String::from_utf8_lossy(&out.stdout).split_whitespace() {
+            if let Some(pct) = token.strip_suffix('%') {
+                if let Ok(val) = pct.parse::<i32>() {
+                    input_volume = val.clamp(0, 100);
+                    break;
+                }
+            }
+        }
+    }
+    if let Ok(out) = Command::new("pactl").args(["get-source-mute", "@DEFAULT_SOURCE@"]).output() {
+        input_muted = String::from_utf8_lossy(&out.stdout).contains("yes");
+    }
+    let default_source = Command::new("pactl")
+        .args(["get-default-source"])
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_default();
+    let mut input_devices = Vec::new();
+    if let Ok(out) = Command::new("pactl").args(["list", "short", "sources"]).output() {
+        for line in String::from_utf8_lossy(&out.stdout).lines() {
+            let cols: Vec<&str> = line.split('\t').collect();
+            if cols.len() >= 2 && !cols[1].ends_with(".monitor") {
+                let name = cols[1].trim().to_string();
+                input_devices.push(AudioDeviceInfo {
+                    is_default: name == default_source,
+                    id: name.clone(),
+                    name,
+                    is_input: true,
+                });
+            }
+        }
+    }
+
     AudioState {
         master_volume,
         master_muted,
         devices,
+        input_devices,
+        input_volume,
+        input_muted,
         sessions: Vec::new(),
         equalizer_backend: "PipeWire".to_string(),
         equalizer_available: false,
@@ -71,6 +110,24 @@ pub fn set_default_device(device_id: &str) -> Result<(), String> {
         .args(["set-default-sink", device_id])
         .output()
         .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+pub fn set_default_input_device(device_id: &str) -> Result<(), String> {
+    Command::new("pactl")
+        .args(["set-default-source", device_id])
+        .output()
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+pub fn set_input_volume(volume: i32, muted: bool) -> Result<(), String> {
+    let _ = Command::new("pactl")
+        .args(["set-source-volume", "@DEFAULT_SOURCE@", &format!("{}%", volume)])
+        .output();
+    let _ = Command::new("pactl")
+        .args(["set-source-mute", "@DEFAULT_SOURCE@", if muted { "1" } else { "0" }])
+        .output();
     Ok(())
 }
 

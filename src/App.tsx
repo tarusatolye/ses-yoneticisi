@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import logoUrl from "./assets/ses-yoneticisi.svg";
 import { RefreshCw, Settings, Sliders, Volume2 } from "lucide-react";
 import { getAudioState, getSettings, isTauriRuntime, openExternal, openSettings, updateSettings } from "./api/tauri";
 import { AyarlarSayfasi, GenelBolumu, GuncellemeKarti, HakkindaBolumu, TemaBolumu, AyarSatiri, Anahtar } from "./components/ayarlar";
@@ -97,7 +98,7 @@ export const App: React.FC = () => {
     }
   };
 
-  const logo = <Volume2 size={18} />;
+  const logo = <img src={logoUrl} alt="" draggable={false} />;
 
   if (isSettingsView) {
     return (

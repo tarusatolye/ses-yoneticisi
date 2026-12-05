@@ -2,6 +2,7 @@ use super::{AudioDeviceInfo, AudioState};
 use crate::state::EqProfile;
 use std::ffi::c_void;
 use std::process::Command;
+use std::sync::atomic::{AtomicI32, Ordering};
 
 // ---- Minimal CoreAudio / CoreFoundation FFI (no extra crates) ----
 #[repr(C)]
@@ -47,6 +48,7 @@ extern "C" {
 const SYSTEM_OBJECT: u32 = 1;
 const K_DEVICES: u32 = 0x6465_7623; // 'dev#'
 const K_DEFAULT_OUT: u32 = 0x644F_7574; // 'dOut'
+const K_DEFAULT_IN: u32 = 0x6449_6E20; // 'dIn '
 const K_STREAMS: u32 = 0x7374_6D23; // 'stm#'
 const K_NAME: u32 = 0x6C6E_616D; // 'lnam'
 const SCOPE_GLOBAL: u32 = 0x676C_6F62; // 'glob'
@@ -113,6 +115,19 @@ fn default_output() -> u32 {
     id
 }
 
+fn default_input() -> u32 {
+    let a = addr(K_DEFAULT_IN, SCOPE_GLOBAL);
+    let mut id: u32 = 0;
+    let mut size = 4u32;
+    unsafe {
+        AudioObjectGetPropertyData(SYSTEM_OBJECT, &a, 0, std::ptr::null(), &mut size, &mut id as *mut _ as *mut c_void);
+    }
+    id
+}
+
+/// macOS'ta giriş sesi için sessize alma yoktur: sessize alma = seviye 0; önceki seviye burada saklanır.
+static INPUT_SAVED: AtomicI32 = AtomicI32::new(0);
+
 fn osascript(script: &str) -> String {
     Command::new("osascript")
         .args(["-e", script])
@@ -128,26 +143,49 @@ pub fn get_state(active_eq_profile_id: &str, eq_profiles: &[EqProfile]) -> Audio
         .unwrap_or(50);
     let master_muted = osascript("output muted of (get volume settings)") == "true";
 
-    let def = default_output();
+    let raw_in = osascript("input volume of (get volume settings)")
+        .parse::<i32>()
+        .map(|v| v.clamp(0, 100))
+        .ok();
+    let saved = INPUT_SAVED.load(Ordering::Relaxed);
+    let (input_volume, input_muted) = match raw_in {
+        Some(0) if saved > 0 => (saved, true),
+        Some(v) => (v, false),
+        None => (50, false),
+    };
+
+    let def_out = default_output();
+    let def_in = default_input();
     let mut devices = Vec::new();
+    let mut input_devices = Vec::new();
     for id in device_ids() {
         let out = stream_count(id, SCOPE_OUTPUT) > 0;
         let inp = stream_count(id, SCOPE_INPUT) > 0;
-        if !out && !inp {
-            continue;
+        if out {
+            devices.push(AudioDeviceInfo {
+                id: id.to_string(),
+                name: device_name(id),
+                is_default: id == def_out,
+                is_input: false,
+            });
         }
-        devices.push(AudioDeviceInfo {
-            id: id.to_string(),
-            name: device_name(id),
-            is_default: out && id == def,
-            is_input: !out && inp,
-        });
+        if inp {
+            input_devices.push(AudioDeviceInfo {
+                id: id.to_string(),
+                name: device_name(id),
+                is_default: id == def_in,
+                is_input: true,
+            });
+        }
     }
 
     AudioState {
         master_volume,
         master_muted,
         devices,
+        input_devices,
+        input_volume,
+        input_muted,
         // macOS has no public per-application volume API; the mixer stays empty.
         sessions: Vec::new(),
         equalizer_backend: "CoreAudio".to_string(),
@@ -181,6 +219,38 @@ pub fn set_default_device(device_id: &str) -> Result<(), String> {
     } else {
         Err(format!("Çıkış aygıtı değiştirilemedi (CoreAudio {})", status))
     }
+}
+
+pub fn set_default_input_device(device_id: &str) -> Result<(), String> {
+    let id: u32 = device_id.parse().map_err(|_| "Geçersiz aygıt kimliği".to_string())?;
+    let a = addr(K_DEFAULT_IN, SCOPE_GLOBAL);
+    let status = unsafe {
+        AudioObjectSetPropertyData(SYSTEM_OBJECT, &a, 0, std::ptr::null(), 4, &id as *const _ as *const c_void)
+    };
+    if status == 0 {
+        Ok(())
+    } else {
+        Err(format!("Giriş aygıtı değiştirilemedi (CoreAudio {})", status))
+    }
+}
+
+pub fn set_input_volume(volume: i32, muted: bool) -> Result<(), String> {
+    let cur = osascript("input volume of (get volume settings)").parse::<i32>().unwrap_or(0);
+    let target = if muted {
+        if cur > 0 {
+            INPUT_SAVED.store(cur, Ordering::Relaxed);
+        }
+        0
+    } else {
+        let v = volume.clamp(0, 100);
+        INPUT_SAVED.store(0, Ordering::Relaxed);
+        v
+    };
+    Command::new("osascript")
+        .args(["-e", &format!("set volume input volume {}", target)])
+        .output()
+        .map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 pub fn set_session_volume(_session_id: &str, _volume: i32, _muted: bool) -> Result<(), String> {

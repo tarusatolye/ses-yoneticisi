@@ -85,6 +85,16 @@ fn set_default_device(device_id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn set_input_volume(volume: i32, muted: bool) -> Result<(), String> {
+    audio::set_input_volume(volume, muted)
+}
+
+#[tauri::command]
+fn set_default_input_device(device_id: String) -> Result<(), String> {
+    audio::set_default_input_device(&device_id)
+}
+
+#[tauri::command]
 fn set_session_volume(session_id: String, volume: i32, muted: bool) -> Result<(), String> {
     audio::set_session_volume(&session_id, volume, muted)
 }
@@ -121,6 +131,10 @@ pub fn probe_cli() {
     );
     for d in &st.devices {
         println!(" - Device: {} (Default={})", d.name, d.is_default);
+    }
+    println!(" Giriş: Volume={}% Muted={} | Devices={}", st.input_volume, st.input_muted, st.input_devices.len());
+    for d in &st.input_devices {
+        println!(" - Input: {} (Default={})", d.name, d.is_default);
     }
     for s in &st.sessions {
         println!(" - Session: {} [pid={}] Vol={}% Muted={}", s.name, s.process_id, s.volume, s.muted);
@@ -175,12 +189,13 @@ pub fn run() {
                 }
                 #[cfg(not(target_os = "windows"))]
                 {
-                    include_bytes!("../icons/tray-white.png")
+                    include_bytes!("../icons/tray-template.png")
                 }
             };
 
             let mut tray_builder = TrayIconBuilder::new()
                 .menu(&menu)
+                .icon_as_template(true)
                 .tooltip("Ses Yöneticisi · Ses Mikseri & Ekolayzır");
             if let Ok(img) = tauri::image::Image::from_bytes(tray_bytes) {
                 tray_builder = tray_builder.icon(img);
@@ -246,6 +261,8 @@ pub fn run() {
             get_audio_state,
             set_master_volume,
             set_default_device,
+            set_input_volume,
+            set_default_input_device,
             set_session_volume,
             set_eq_profile
         ])

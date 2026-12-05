@@ -8,7 +8,7 @@ use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
 use windows::Win32::Foundation::{CloseHandle, MAX_PATH};
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
 use windows::Win32::Media::Audio::{
-    eConsole, eRender, IAudioSessionControl2, IAudioSessionEnumerator, IAudioSessionManager2,
+    eCapture, eConsole, eRender, IAudioSessionControl2, IAudioSessionEnumerator, IAudioSessionManager2,
     IMMDevice, IMMDeviceEnumerator, ISimpleAudioVolume, MMDeviceEnumerator, DEVICE_STATE_ACTIVE,
 };
 use windows::Win32::System::Com::StructuredStorage::PropVariantClear;
@@ -141,6 +141,9 @@ pub fn get_state(active_eq_profile_id: &str, eq_profiles: &[EqProfile]) -> Audio
     let mut master_volume = 50;
     let mut master_muted = false;
     let mut devices = Vec::new();
+    let mut input_devices = Vec::new();
+    let mut input_volume = 50;
+    let mut input_muted = false;
     let mut sessions = Vec::new();
 
     unsafe {
@@ -216,6 +219,38 @@ pub fn get_state(active_eq_profile_id: &str, eq_profiles: &[EqProfile]) -> Audio
                 }
             }
 
+            // Giriş (kayıt) uç noktaları: varsayılan giriş sesi/sessiz ve cihaz listesi.
+            let default_in_id = enumr
+                .GetDefaultAudioEndpoint(eCapture, eConsole)
+                .ok()
+                .and_then(|d| d.GetId().ok().map(pwstr_to_string))
+                .unwrap_or_default();
+            if let Ok(def_in) = enumr.GetDefaultAudioEndpoint(eCapture, eConsole) {
+                if let Ok(vol) = def_in.Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None) {
+                    if let Ok(scalar) = vol.GetMasterVolumeLevelScalar() {
+                        input_volume = (scalar * 100.0).round().clamp(0.0, 100.0) as i32;
+                    }
+                    if let Ok(muted) = vol.GetMute() {
+                        input_muted = muted.as_bool();
+                    }
+                }
+            }
+            if let Ok(collection) = enumr.EnumAudioEndpoints(eCapture, DEVICE_STATE_ACTIVE) {
+                let count = collection.GetCount().unwrap_or(0);
+                for i in 0..count {
+                    if let Ok(dev) = collection.Item(i) {
+                        let id = dev.GetId().ok().map(pwstr_to_string).unwrap_or_default();
+                        let name = get_device_friendly_name(&dev);
+                        input_devices.push(AudioDeviceInfo {
+                            is_default: id == default_in_id,
+                            id,
+                            name,
+                            is_input: true,
+                        });
+                    }
+                }
+            }
+
             if let Ok(collection) = enumr.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE) {
                 let count = collection.GetCount().unwrap_or(0);
                 for i in 0..count {
@@ -239,6 +274,9 @@ pub fn get_state(active_eq_profile_id: &str, eq_profiles: &[EqProfile]) -> Audio
         master_volume,
         master_muted,
         devices,
+        input_devices,
+        input_volume,
+        input_muted,
         sessions,
         equalizer_backend: if eq_path.is_some() {
             "EqualizerAPO".to_string()
@@ -344,6 +382,33 @@ pub fn set_default_device(device_id: &str) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Varsayılan giriş (mikrofon) uç noktasının ses düzeyi ve sessiz durumu.
+pub fn set_input_volume(volume: i32, muted: bool) -> Result<(), String> {
+    let _com = ComGuard::new();
+    unsafe {
+        let enumr: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)
+            .map_err(|e| format!("MMDeviceEnumerator error: {:?}", e))?;
+        let def_dev = enumr
+            .GetDefaultAudioEndpoint(eCapture, eConsole)
+            .map_err(|e| format!("GetDefaultAudioEndpoint error: {:?}", e))?;
+        let endpoint: IAudioEndpointVolume = def_dev
+            .Activate(CLSCTX_ALL, None)
+            .map_err(|e| format!("IAudioEndpointVolume error: {:?}", e))?;
+        endpoint
+            .SetMasterVolumeLevelScalar((volume as f32 / 100.0).clamp(0.0, 1.0), std::ptr::null())
+            .map_err(|e| format!("SetMasterVolumeLevelScalar error: {:?}", e))?;
+        endpoint
+            .SetMute(muted, std::ptr::null())
+            .map_err(|e| format!("SetMute error: {:?}", e))?;
+    }
+    Ok(())
+}
+
+/// IPolicyConfig uç nokta kimliğiyle çalışır; giriş uç noktaları için de aynı çağrı geçerlidir.
+pub fn set_default_input_device(device_id: &str) -> Result<(), String> {
+    set_default_device(device_id)
 }
 
 pub fn set_session_volume(session_id: &str, volume: i32, muted: bool) -> Result<(), String> {

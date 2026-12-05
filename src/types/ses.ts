@@ -36,6 +36,9 @@ export interface AudioState {
   masterVolume: number;
   masterMuted: boolean;
   devices: AudioDeviceInfo[];
+  inputDevices: AudioDeviceInfo[];
+  inputVolume: number;
+  inputMuted: boolean;
   sessions: AudioAppSession[];
   equalizerBackend: "EqualizerAPO" | "PipeWire" | "CoreAudio" | "ProfileOnly";
   equalizerAvailable: boolean;

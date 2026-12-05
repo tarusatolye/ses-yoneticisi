@@ -1,6 +1,6 @@
 import React from "react";
-import { RefreshCw, Speaker, Volume2, VolumeX } from "lucide-react";
-import { setDefaultOutputDevice, setMasterVolume, setSessionVolume } from "../api/tauri";
+import { Mic, MicOff, RefreshCw, Speaker, Volume2, VolumeX } from "lucide-react";
+import { setDefaultInputDevice, setDefaultOutputDevice, setInputVolume, setMasterVolume, setSessionVolume } from "../api/tauri";
 import { t } from "../i18n";
 import type { AudioAppSession, AudioDeviceInfo, AudioState, LanguageId } from "../types/ses";
 
@@ -30,6 +30,26 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
     );
     void setDefaultOutputDevice(deviceId).then(onRefresh);
   };
+
+  const handleInput = (volume: number, muted: boolean) => {
+    onAudioChange((prev) => (prev ? { ...prev, inputVolume: volume, inputMuted: muted } : prev));
+    void setInputVolume(volume, muted);
+  };
+
+  const handleInputDeviceSwitch = (deviceId: string) => {
+    onAudioChange((prev) =>
+      prev
+        ? {
+            ...prev,
+            inputDevices: prev.inputDevices.map((d: AudioDeviceInfo) => ({ ...d, isDefault: d.id === deviceId }))
+          }
+        : prev
+    );
+    void setDefaultInputDevice(deviceId).then(onRefresh);
+  };
+
+  // Çıkış listesinde yalnız çıkış cihazları görünür (mikrofon çıkış olarak seçilemez).
+  const outputDevices = audio.devices.filter((d) => !d.isInput);
 
   const handleSession = (sid: string, volume: number, muted: boolean) => {
     onAudioChange((prev) =>
@@ -83,7 +103,7 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
           </button>
         </div>
         <div className="stack gap-2">
-          {audio.devices.map((d) => (
+          {outputDevices.map((d) => (
             <button
               key={d.id}
               type="button"
@@ -98,6 +118,56 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="card stack gap-2">
+        <div className="row-between">
+          <strong className="card-label">{t(lang, "inputDevice")}</strong>
+          <button type="button" className="tarus-button tarus-button-secondary is-kucuk" onClick={onRefresh}>
+            <RefreshCw size={12} />
+            <span>{t(lang, "refresh")}</span>
+          </button>
+        </div>
+        <div className="stack gap-2">
+          {audio.inputDevices.map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => handleInputDeviceSwitch(d.id)}
+              className={`device-btn ${d.isDefault ? "active" : ""}`}
+            >
+              <span className="inline-row">
+                <Mic size={14} className="device-icon" />
+                <span>{d.name}</span>
+              </span>
+              {d.isDefault && <span className="tarus-badge is-success">{t(lang, "active")}</span>}
+            </button>
+          ))}
+        </div>
+        <div className="row-between">
+          <div className="inline-row">
+            <button
+              type="button"
+              className="tarus-icon-button"
+              onClick={() => handleInput(audio.inputVolume, !audio.inputMuted)}
+            >
+              {audio.inputMuted ? <MicOff size={16} /> : <Mic size={16} />}
+            </button>
+            <strong>{t(lang, "micVolume")}</strong>
+          </div>
+          <span className="mono value-strong">
+            {audio.inputMuted ? t(lang, "muted") : `${audio.inputVolume}%`}
+          </span>
+        </div>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={audio.inputVolume}
+          className="tarus-kaydirici"
+          style={dolu(audio.inputVolume)}
+          onChange={(e) => handleInput(Number(e.target.value), false)}
+        />
       </div>
 
       <div className="card stack">

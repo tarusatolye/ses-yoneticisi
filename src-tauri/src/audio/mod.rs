@@ -34,7 +34,12 @@ pub struct AudioAppSession {
 pub struct AudioState {
     pub master_volume: i32,
     pub master_muted: bool,
+    /// Yalnız çıkış (oynatma) cihazları.
     pub devices: Vec<AudioDeviceInfo>,
+    /// Giriş (kayıt/mikrofon) cihazları; `is_default` varsayılan giriş cihazını gösterir.
+    pub input_devices: Vec<AudioDeviceInfo>,
+    pub input_volume: i32,
+    pub input_muted: bool,
     pub sessions: Vec<AudioAppSession>,
     pub equalizer_backend: String,
     pub equalizer_available: bool,
@@ -60,6 +65,9 @@ pub fn get_state(active_eq_profile_id: &str, eq_profiles: &[EqProfile]) -> Audio
         master_volume: 50,
         master_muted: false,
         devices: Vec::new(),
+        input_devices: Vec::new(),
+        input_volume: 50,
+        input_muted: false,
         sessions: Vec::new(),
         equalizer_backend: "ProfileOnly".to_string(),
         equalizer_available: false,
@@ -136,4 +144,39 @@ pub fn apply_eq_bands(bands: &[i32]) -> Result<bool, String> {
     }
     #[allow(unreachable_code)]
     Ok(false)
+}
+
+pub fn set_input_volume(volume: i32, muted: bool) -> Result<(), String> {
+    let v = volume.clamp(0, 100);
+    #[cfg(target_os = "windows")]
+    {
+        return windows::set_input_volume(v, muted);
+    }
+    #[cfg(target_os = "linux")]
+    {
+        return linux::set_input_volume(v, muted);
+    }
+    #[cfg(target_os = "macos")]
+    {
+        return macos::set_input_volume(v, muted);
+    }
+    #[allow(unreachable_code)]
+    Ok(())
+}
+
+pub fn set_default_input_device(device_id: &str) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        return windows::set_default_input_device(device_id);
+    }
+    #[cfg(target_os = "linux")]
+    {
+        return linux::set_default_input_device(device_id);
+    }
+    #[cfg(target_os = "macos")]
+    {
+        return macos::set_default_input_device(device_id);
+    }
+    #[allow(unreachable_code)]
+    Ok(())
 }
