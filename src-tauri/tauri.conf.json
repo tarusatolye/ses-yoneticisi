@@ -38,7 +38,9 @@
       "icons/icon.ico"
     ],
     "macOS": {
-      "minimumSystemVersion": "11.0"
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "Developer ID Application: EMRE YILDIRIM (UQYJQL787C)",
+      "hardenedRuntime": true
     },
     "createUpdaterArtifacts": true
   },
