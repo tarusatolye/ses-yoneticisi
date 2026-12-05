@@ -114,3 +114,6 @@ p { margin: 0; }
   writing-mode: vertical-lr; direction: rtl; height: var(--ses-eq-yukseklik);
   accent-color: var(--accent); cursor: pointer;
 }
+
+/* Ayarlar, ana pencerenin içinde sayfa olarak açılır: kit sayfası içerik alanını doldurur. */
+.hub-main > .tarus-ayar-sayfa { flex: 1; min-height: 0; }

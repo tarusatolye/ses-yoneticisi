@@ -4,13 +4,18 @@ mod state;
 mod tray_scroll;
 
 use crate::audio::AudioState;
-use crate::state::{apply_windows_startup, load_config, save_config, SesConfig, SesSettings};
+use crate::state::{apply_windows_startup, config_path, load_config, save_config, SesConfig, SesSettings};
 use std::sync::Mutex;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, TrayIconBuilder, TrayIconEvent};
 use tauri::{Manager, State};
 
 struct AppState(Mutex<SesConfig>);
+
+#[tauri::command]
+fn get_config_path() -> String {
+    config_path().to_string_lossy().to_string()
+}
 
 #[tauri::command]
 fn get_settings(state: State<AppState>) -> SesSettings {
@@ -28,25 +33,6 @@ fn update_settings(state: State<AppState>, settings: SesSettings) -> SesSettings
     }
     save_config(&cfg);
     cfg.settings.clone()
-}
-
-/// Ayarlar penceresini açar (varsa öne getirir). 780×600, en az 680×480; kapatılınca tepsiye gitmez.
-#[tauri::command]
-async fn open_settings(app: tauri::AppHandle) -> Result<(), String> {
-    if let Some(w) = app.get_webview_window("settings") {
-        let _ = w.unminimize();
-        let _ = w.show();
-        let _ = w.set_focus();
-        return Ok(());
-    }
-    tauri::WebviewWindowBuilder::new(&app, "settings", tauri::WebviewUrl::App("index.html?view=settings".into()))
-        .title("Ses Yöneticisi")
-        .inner_size(780.0, 600.0)
-        .min_inner_size(680.0, 480.0)
-        .resizable(true)
-        .build()
-        .map(|_| ())
-        .map_err(|e| e.to_string())
 }
 
 /// Yalnız https:// adreslerini sistemin varsayılan tarayıcısında açar (kabuk çağrısı yok).
@@ -237,9 +223,6 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            if window.label() != "main" {
-                return;
-            }
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 let app_state = window.state::<AppState>();
                 let to_tray = app_state
@@ -255,8 +238,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_settings,
+            get_config_path,
             open_external,
-            open_settings,
             update_settings,
             get_audio_state,
             set_master_volume,

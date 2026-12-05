@@ -14,6 +14,11 @@ const FALLBACK_SETTINGS: SesSettings = {
   lastUpdateCheck: 0
 };
 
+export async function getConfigPath(): Promise<string> {
+  if (!isTauriRuntime()) return "(önizleme)";
+  return invoke<string>("get_config_path");
+}
+
 export async function getSettings(): Promise<SesSettings> {
   if (!isTauriRuntime()) return FALLBACK_SETTINGS;
   return invoke<SesSettings>("get_settings");
@@ -73,14 +78,6 @@ export async function openExternal(url: string): Promise<void> {
     return;
   }
   await invoke("open_external", { url });
-}
-
-export async function openSettings(): Promise<void> {
-  if (!isTauriRuntime()) {
-    window.open("/?view=settings", "_blank");
-    return;
-  }
-  await invoke("open_settings");
 }
 
 export async function setInputVolume(volume: number, muted: boolean): Promise<void> {

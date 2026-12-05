@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import logoUrl from "./assets/ses-yoneticisi.svg";
 import { RefreshCw, Settings, Sliders, Volume2 } from "lucide-react";
-import { getAudioState, getSettings, isTauriRuntime, openExternal, openSettings, updateSettings } from "./api/tauri";
+import { getAudioState, getConfigPath, getSettings, isTauriRuntime, openExternal, updateSettings } from "./api/tauri";
 import { AyarlarSayfasi, GenelBolumu, GuncellemeKarti, HakkindaBolumu, type UcuncuTaraf, TemaBolumu, AyarSatiri, Anahtar } from "./components/ayarlar";
 import { EqPanel } from "./components/EqPanel";
 import { MixerPanel } from "./components/MixerPanel";
@@ -13,7 +13,7 @@ import type { AudioState, SesSettings } from "./types/ses";
 const ICON = 16;
 const ICON_CIZGI = 2;
 
-type TabId = "mixer" | "eq";
+type TabId = "mixer" | "eq" | "settings";
 
 const REPO_URL = "https://github.com/tarusatolye/ses-yoneticisi";
 const TERMS_URL = `${REPO_URL}/blob/main/KULLANIM-SOZLESMESI.md`;
@@ -25,7 +25,6 @@ const UCUNCU_TARAF: UcuncuTaraf[] = [
   { ad: "serde / serde_json", lisans: "MIT / Apache-2.0", url: "https://github.com/serde-rs/serde" },
   { ad: "windows (Rust)", lisans: "MIT / Apache-2.0", url: "https://github.com/microsoft/windows-rs" }
 ];
-const isSettingsView = new URLSearchParams(window.location.search).get("view") === "settings";
 
 export const App: React.FC = () => {
   const [settings, setSettings] = useState<SesSettings | null>(null);
@@ -33,10 +32,10 @@ export const App: React.FC = () => {
   const [tab, setTab] = useState<TabId>("mixer");
   const [yeniSurum, setYeniSurum] = useState<string | null>(null);
   const [durum, setDurum] = useState<UpdateState>({ kind: "idle" });
+  const [ayarDosyasi, setAyarDosyasi] = useState("");
   const settingsRef = useRef<SesSettings | null>(null);
   settingsRef.current = settings;
 
-  const loadSettings = () => void getSettings().then(setSettings);
   const loadAll = async () => {
     const [cfg, aud] = await Promise.all([getSettings(), getAudioState()]);
     setSettings(cfg);
@@ -44,12 +43,8 @@ export const App: React.FC = () => {
   };
 
   useEffect(() => {
-    void (isSettingsView ? getSettings().then(setSettings) : loadAll());
-    // Ayarlar penceresinde yapılan değişiklik (tema/dil) ana pencereye odaklanınca yansır.
-    if (!isSettingsView) {
-      window.addEventListener("focus", loadSettings);
-      return () => window.removeEventListener("focus", loadSettings);
-    }
+    void loadAll();
+    void getConfigPath().then(setAyarDosyasi);
   }, []);
 
   // Tema: html.theme-<id>; "system" seçiliyse işletim sistemi değişimini izler.
@@ -67,10 +62,10 @@ export const App: React.FC = () => {
     if (settings) document.documentElement.lang = settings.language;
   }, [settings?.language]);
 
-  // Otomatik güncelleme denetimi: yalnız ana pencerede; açılışta ve günde bir, hata sessizce yutulur.
+  // Otomatik güncelleme denetimi: açılışta ve günde bir, hata sessizce yutulur.
   const auto = settings?.autoUpdateCheck;
   useEffect(() => {
-    if (isSettingsView || !auto || !isTauriRuntime()) return;
+    if (!auto || !isTauriRuntime()) return;
     const run = () => {
       const cur = settingsRef.current;
       if (!cur || !cur.autoUpdateCheck || !gunGectiMi(cur.lastUpdateCheck)) return;
@@ -86,7 +81,7 @@ export const App: React.FC = () => {
     return () => { window.clearTimeout(first); window.clearInterval(every); };
   }, [auto]);
 
-  if (!settings || (!isSettingsView && !audio)) return null;
+  if (!settings || !audio) return null;
 
   const lang = settings.language;
   const save = (next: SesSettings) => {
@@ -111,57 +106,56 @@ export const App: React.FC = () => {
 
   const logo = <img src={logoUrl} alt="" draggable={false} />;
 
-  if (isSettingsView) {
-    return (
-      <AyarlarSayfasi
-        dil={lang}
-        uygulama={t(lang, "appTitle")}
-        simge={logo}
-        surum={__APP_VERSION__}
-        tema={<TemaBolumu dil={lang} tema={normalizeThemeId(settings.theme)} onDegis={(th) => save({ ...settings, theme: th })} />}
-        genel={
-          <GenelBolumu
-            dil={lang}
-            onDil={(l) => save({ ...settings, language: l })}
-            giristeBaslat={settings.startAtLogin}
-            onGiristeBaslat={(v) => save({ ...settings, startAtLogin: v })}
-            ek={
-              <AyarSatiri etiket={t(lang, "minimizeTrayLabel")} aciklama={t(lang, "minimizeTrayDesc")}>
-                <Anahtar
-                  acik={settings.minimizeToTray}
-                  onDegis={(v) => save({ ...settings, minimizeToTray: v })}
-                  etiket={t(lang, "minimizeTrayLabel")}
-                />
-              </AyarSatiri>
-            }
-          />
-        }
-        hakkinda={
-          <HakkindaBolumu
-            dil={lang}
-            uygulama={t(lang, "appTitle")}
-            simge={logo}
-            surum={__APP_VERSION__}
-            aciklama={t(lang, "aboutDesc")}
-            depoUrl={REPO_URL}
-            sozlesmeUrl={TERMS_URL}
-            onBaglanti={(u) => void openExternal(u)}
-            ucuncuTaraf={UCUNCU_TARAF}
-            guncelleme={
-              <GuncellemeKarti
-                dil={lang}
-                durum={durum}
-                otomatik={settings.autoUpdateCheck}
-                onOtomatik={(v) => save({ ...settings, autoUpdateCheck: v })}
-                onDenetle={() => void denetle()}
-                onYenidenBaslat={() => void restart()}
+  const ayarlar = (
+    <AyarlarSayfasi
+      dil={lang}
+      uygulama={t(lang, "appTitle")}
+      simge={logo}
+      surum={__APP_VERSION__}
+      tema={<TemaBolumu dil={lang} tema={normalizeThemeId(settings.theme)} onDegis={(th) => save({ ...settings, theme: th })} />}
+      genel={
+        <GenelBolumu
+          dil={lang}
+          onDil={(l) => save({ ...settings, language: l })}
+          giristeBaslat={settings.startAtLogin}
+          onGiristeBaslat={(v) => save({ ...settings, startAtLogin: v })}
+          ayarDosyasi={ayarDosyasi}
+          ek={
+            <AyarSatiri etiket={t(lang, "minimizeTrayLabel")} aciklama={t(lang, "minimizeTrayDesc")}>
+              <Anahtar
+                acik={settings.minimizeToTray}
+                onDegis={(v) => save({ ...settings, minimizeToTray: v })}
+                etiket={t(lang, "minimizeTrayLabel")}
               />
-            }
-          />
-        }
-      />
-    );
-  }
+            </AyarSatiri>
+          }
+        />
+      }
+      hakkinda={
+        <HakkindaBolumu
+          dil={lang}
+          uygulama={t(lang, "appTitle")}
+          simge={logo}
+          surum={__APP_VERSION__}
+          aciklama={t(lang, "aboutDesc")}
+          depoUrl={REPO_URL}
+          sozlesmeUrl={TERMS_URL}
+          onBaglanti={(u) => void openExternal(u)}
+          ucuncuTaraf={UCUNCU_TARAF}
+          guncelleme={
+            <GuncellemeKarti
+              dil={lang}
+              durum={durum}
+              otomatik={settings.autoUpdateCheck}
+              onOtomatik={(v) => save({ ...settings, autoUpdateCheck: v })}
+              onDenetle={() => void denetle()}
+              onYenidenBaslat={() => void restart()}
+            />
+          }
+        />
+      }
+    />
+  );
 
   const navItems: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
     { id: "mixer", label: t(lang, "navMixer"), icon: <Volume2 size={ICON} strokeWidth={ICON_CIZGI} /> },
@@ -195,7 +189,7 @@ export const App: React.FC = () => {
           ))}
         </nav>
 
-        <button type="button" className="nav-item" onClick={() => void openSettings()}>
+        <button type="button" className={`nav-item ${tab === "settings" ? "active" : ""}`} onClick={() => setTab("settings")}>
           <span className="nav-item-left">
             <Settings size={ICON} strokeWidth={ICON_CIZGI} />
             <span>{t(lang, "navSettings")}</span>
@@ -205,10 +199,12 @@ export const App: React.FC = () => {
       </aside>
 
       <main className="hub-main">
+        {tab === "settings" ? ayarlar : (
+          <>
         <header className="hub-topbar">
           <span className="muted">{t(lang, "appSubtitle")}</span>
           {yeniSurum && (
-            <button type="button" className="tarus-button tarus-button-primary is-kucuk" onClick={() => void openSettings()}>
+            <button type="button" className="tarus-button tarus-button-primary is-kucuk" onClick={() => setTab("settings")}>
               {t(lang, "updateBanner").replace("{v}", yeniSurum)}
             </button>
           )}
@@ -235,6 +231,8 @@ export const App: React.FC = () => {
           )}
           {tab === "eq" && <EqPanel lang={lang} audio={audio!} onAudioChange={setAudio} />}
         </div>
+          </>
+        )}
       </main>
     </div>
   );
