@@ -6,7 +6,7 @@ const TR: Record<string, string> = {
   navMixer: "Ses Mikseri",
   navEq: "10-Bant EQ",
   navSettings: "Ayarlar",
-  navAbout: "Hakkında",
+  updateBanner: "Yeni sürüm: {v}",
   masterVolume: "Ana Ses",
   outputDevice: "Çıkış Cihazı",
   appMixer: "Uygulama Sesleri",
@@ -19,26 +19,10 @@ const TR: Record<string, string> = {
   eqConnectedNote: "Equalizer APO bağlı — değişiklikler sistem genelinde uygulanır.",
   eqUnavailableNote:
     "Canlı sistem geneli EQ için Windows'ta Equalizer APO (veya Linux'ta PipeWire) gerekir; profiller burada kaydedilir.",
-  themeLabel: "Tema",
-  languageLabel: "Dil",
-  startupLabel: "Girişte Başlat",
-  startupDesc: "Oturum açıldığında Ses Yöneticisi kendiliğinden başlar.",
   minimizeTrayLabel: "Tepsiye Küçült",
   minimizeTrayDesc: "Pencere kapatıldığında uygulama sistem tepsisinde çalışmaya devam eder.",
-  themeSystem: "Sistem",
-  themeKaranlik: "Karanlık",
-  themeModern: "Modern Işık",
-  themeSage: "Adaçayı",
-  themeOcean: "Okyanus",
-  themeForest: "Orman",
-  themeSunset: "Günbatımı",
-  themeViolet: "Menekşe",
-  themeSand: "Kahve",
   aboutDesc:
     "Ses Yöneticisi; Windows (WASAPI + Equalizer APO), Linux (PipeWire) ve macOS (CoreAudio) için bağımsız ses kontrolü ve 10-bant ekolayzır uygulamasıdır.",
-  version: "Sürüm",
-  license: "Lisans: MIT",
-  terms: "Kullanım Sözleşmesi",
   repository: "Kaynak Kodu"
 };
 
@@ -48,7 +32,7 @@ const EN: Record<string, string> = {
   navMixer: "Audio Mixer",
   navEq: "10-Band EQ",
   navSettings: "Settings",
-  navAbout: "About",
+  updateBanner: "New version: {v}",
   masterVolume: "Master Volume",
   outputDevice: "Output Device",
   appMixer: "Application Mixer",
@@ -61,26 +45,10 @@ const EN: Record<string, string> = {
   eqConnectedNote: "Equalizer APO linked — changes apply system-wide.",
   eqUnavailableNote:
     "System-wide EQ requires Equalizer APO on Windows (or PipeWire on Linux); profiles are persisted locally.",
-  themeLabel: "Theme",
-  languageLabel: "Language",
-  startupLabel: "Start at Login",
-  startupDesc: "Ses Yöneticisi starts automatically when you sign in.",
   minimizeTrayLabel: "Minimize to Tray",
   minimizeTrayDesc: "When the window is closed, the app keeps running in the system tray.",
-  themeSystem: "System",
-  themeKaranlik: "Dark",
-  themeModern: "Modern Light",
-  themeSage: "Sage",
-  themeOcean: "Ocean",
-  themeForest: "Forest",
-  themeSunset: "Sunset",
-  themeViolet: "Violet",
-  themeSand: "Coffee",
   aboutDesc:
     "Ses Yöneticisi is a standalone cross-platform audio mixer, playback switcher, and 10-band equalizer built for Tarus.",
-  version: "Version",
-  license: "License: MIT",
-  terms: "Terms of Use",
   repository: "Source Code"
 };
 

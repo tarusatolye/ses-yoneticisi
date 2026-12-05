@@ -17,6 +17,16 @@ pub struct SesSettings {
     pub theme: String,
     pub start_at_login: bool,
     pub minimize_to_tray: bool,
+    /// Açılışta ve günde bir otomatik güncelleme denetimi (kullanıcı kapatabilir).
+    #[serde(default = "default_true")]
+    pub auto_update_check: bool,
+    /// Son otomatik denetimin zamanı (ms, Unix); 0 = hiç.
+    #[serde(default)]
+    pub last_update_check: u64,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -34,6 +44,8 @@ pub fn default_config() -> SesConfig {
             theme: "system".to_string(),
             start_at_login: false,
             minimize_to_tray: true,
+            auto_update_check: true,
+            last_update_check: 0,
         },
         active_eq_profile_id: "flat".to_string(),
         eq_profiles: vec![

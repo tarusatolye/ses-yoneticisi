@@ -30,6 +30,25 @@ fn update_settings(state: State<AppState>, settings: SesSettings) -> SesSettings
     cfg.settings.clone()
 }
 
+/// Ayarlar penceresini açar (varsa öne getirir). 780×600, en az 680×480; kapatılınca tepsiye gitmez.
+#[tauri::command]
+async fn open_settings(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(w) = app.get_webview_window("settings") {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+        return Ok(());
+    }
+    tauri::WebviewWindowBuilder::new(&app, "settings", tauri::WebviewUrl::App("index.html?view=settings".into()))
+        .title("Ses Yöneticisi")
+        .inner_size(780.0, 600.0)
+        .min_inner_size(680.0, 480.0)
+        .resizable(true)
+        .build()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 /// Yalnız https:// adreslerini sistemin varsayılan tarayıcısında açar (kabuk çağrısı yok).
 #[tauri::command]
 fn open_external(url: String) -> Result<(), String> {
@@ -112,6 +131,8 @@ pub fn probe_cli() {
 pub fn run() {
     let initial = load_config();
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(AppState(Mutex::new(initial)))
         .setup(|app| {
             let open_item = MenuItem::with_id(app, "open_app", "Ses Yöneticisi'ni Aç", true, None::<&str>)?;
@@ -201,6 +222,9 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if window.label() != "main" {
+                return;
+            }
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 let app_state = window.state::<AppState>();
                 let to_tray = app_state
@@ -217,6 +241,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_settings,
             open_external,
+            open_settings,
             update_settings,
             get_audio_state,
             set_master_volume,

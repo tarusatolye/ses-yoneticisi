@@ -9,7 +9,9 @@ const FALLBACK_SETTINGS: SesSettings = {
   language: "tr",
   theme: "system",
   startAtLogin: false,
-  minimizeToTray: true
+  minimizeToTray: true,
+  autoUpdateCheck: true,
+  lastUpdateCheck: 0
 };
 
 export async function getSettings(): Promise<SesSettings> {
@@ -68,4 +70,12 @@ export async function openExternal(url: string): Promise<void> {
     return;
   }
   await invoke("open_external", { url });
+}
+
+export async function openSettings(): Promise<void> {
+  if (!isTauriRuntime()) {
+    window.open("/?view=settings", "_blank");
+    return;
+  }
+  await invoke("open_settings");
 }

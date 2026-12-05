@@ -39,8 +39,6 @@ button { font-family: inherit; }
 .value-strong { font-weight: 600; }
 .note-ok { color: var(--success-text, var(--success)); font-size: var(--fs-sm); margin: 0; }
 p { margin: 0; }
-a.link { color: var(--accent-lt); cursor: pointer; text-decoration: none; }
-a.link:hover { text-decoration: underline; }
 .card {
   background: var(--yuzey-kart);
   border: 1px solid var(--bdr-2);
@@ -59,19 +57,6 @@ a.link:hover { text-decoration: underline; }
 .tarus-icon-button.is-kucuk { width: var(--sp-6); height: var(--sp-6); }
 .tarus-icon-button:hover { background: var(--ovl-3); color: var(--text); }
 .tarus-badge { flex-shrink: 0; }
-
-/* Anahtar (switch) */
-.switch {
-  position: relative; width: 38px; height: 20px; border-radius: var(--r-pill); flex-shrink: 0; cursor: pointer;
-  border: 1px solid var(--bdr-2); background: var(--input-bg);
-  transition: background var(--t-fast), border-color var(--t-fast);
-}
-.switch.on { background: var(--accent); border-color: var(--accent); }
-.switch-knob {
-  position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
-  background: var(--tarus-onay-isaret, #fff); transition: transform var(--t-fast);
-}
-.switch.on .switch-knob { transform: translateX(18px); }
 
 /* ---- Ana yerleşim ---- */
 .hub-shell { display: flex; height: 100vh; background: var(--bg); }
@@ -129,14 +114,3 @@ a.link:hover { text-decoration: underline; }
   writing-mode: vertical-lr; direction: rtl; height: var(--ses-eq-yukseklik);
   accent-color: var(--accent); cursor: pointer;
 }
-
-/* ---- Ayarlar ---- */
-.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
-.theme-btn {
-  padding: var(--sp-2) var(--sp-3); cursor: pointer; display: flex; align-items: center; gap: var(--sp-2);
-  border: 1px solid var(--bdr-1); border-radius: var(--r-md); background: var(--input-bg); color: var(--text); font-size: var(--fs-xs);
-}
-.theme-btn.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.theme-dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--bdr-3); flex-shrink: 0; background: var(--accent); }
-.theme-dot.is-sistem { background: var(--muted); }
-.about-links { display: flex; flex-wrap: wrap; gap: var(--sp-4); font-size: var(--fs-sm); }

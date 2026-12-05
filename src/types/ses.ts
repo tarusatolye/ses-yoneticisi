@@ -48,4 +48,6 @@ export interface SesSettings {
   theme: ThemeId;
   startAtLogin: boolean;
   minimizeToTray: boolean;
+  autoUpdateCheck: boolean;
+  lastUpdateCheck: number;
 }
