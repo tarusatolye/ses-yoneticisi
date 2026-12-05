@@ -251,6 +251,23 @@ pub fn get_state(active_eq_profile_id: &str, eq_profiles: &[EqProfile]) -> Audio
     }
 }
 
+pub fn get_master() -> Result<(i32, bool), String> {
+    let _com = ComGuard::new();
+    unsafe {
+        let enumr: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)
+            .map_err(|e| format!("MMDeviceEnumerator error: {:?}", e))?;
+        let def_dev = enumr
+            .GetDefaultAudioEndpoint(eRender, eConsole)
+            .map_err(|e| format!("GetDefaultAudioEndpoint error: {:?}", e))?;
+        let endpoint: IAudioEndpointVolume = def_dev
+            .Activate(CLSCTX_ALL, None)
+            .map_err(|e| format!("IAudioEndpointVolume error: {:?}", e))?;
+        let v = endpoint.GetMasterVolumeLevelScalar().map_err(|e| format!("{:?}", e))?;
+        let m = endpoint.GetMute().map_err(|e| format!("{:?}", e))?.as_bool();
+        Ok(((v * 100.0).round() as i32, m))
+    }
+}
+
 pub fn set_master_volume(volume: i32, muted: bool) -> Result<(), String> {
     let _com = ComGuard::new();
     unsafe {

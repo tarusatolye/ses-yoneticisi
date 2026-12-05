@@ -1,5 +1,7 @@
 mod audio;
 mod state;
+#[cfg(target_os = "windows")]
+mod tray_scroll;
 
 use crate::audio::AudioState;
 use crate::state::{apply_windows_startup, load_config, save_config, SesConfig, SesSettings};
@@ -26,6 +28,25 @@ fn update_settings(state: State<AppState>, settings: SesSettings) -> SesSettings
     }
     save_config(&cfg);
     cfg.settings.clone()
+}
+
+/// Yalnız https:// adreslerini sistemin varsayılan tarayıcısında açar (kabuk çağrısı yok).
+#[tauri::command]
+fn open_external(url: String) -> Result<(), String> {
+    if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || c.is_control()) {
+        return Err("yalnız https adresleri açılır".into());
+    }
+    #[cfg(target_os = "macos")]
+    let mut cmd = std::process::Command::new("open");
+    #[cfg(target_os = "windows")]
+    let mut cmd = {
+        let mut c = std::process::Command::new("rundll32");
+        c.arg("url.dll,FileProtocolHandler");
+        c
+    };
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    let mut cmd = std::process::Command::new("xdg-open");
+    cmd.arg(&url).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -146,7 +167,7 @@ pub fn run() {
                 tray_builder = tray_builder.icon(icon.clone());
             }
 
-            tray_builder
+            let _tray = tray_builder
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "open_app" => {
                         if let Some(w) = app.get_webview_window("main") {
@@ -174,6 +195,9 @@ pub fn run() {
                 })
                 .build(app)?;
 
+            #[cfg(target_os = "windows")]
+            tray_scroll::baslat(_tray);
+
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -192,6 +216,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_settings,
+            open_external,
             update_settings,
             get_audio_state,
             set_master_volume,

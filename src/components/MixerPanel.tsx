@@ -4,6 +4,8 @@ import { setDefaultOutputDevice, setMasterVolume, setSessionVolume } from "../ap
 import { t } from "../i18n";
 import type { AudioAppSession, AudioDeviceInfo, AudioState, LanguageId } from "../types/ses";
 
+const dolu = (v: number) => ({ "--kaydirici-dolu": `${v}%` }) as React.CSSProperties;
+
 interface Props {
   lang: LanguageId;
   audio: AudioState;
@@ -44,21 +46,21 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div className="card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+    <div className="stack">
+      <div className="card stack">
+        <div className="row-between">
+          <div className="inline-row">
             <button
               type="button"
-              className="icon-btn"
+              className="tarus-icon-button"
               onClick={() => handleMaster(audio.masterVolume, !audio.masterMuted)}
             >
               {audio.masterMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
             </button>
-            <span style={{ fontWeight: 600, color: "var(--text-strong)" }}>{t(lang, "masterVolume")}</span>
+            <strong>{t(lang, "masterVolume")}</strong>
           </div>
-          <span className="mono" style={{ fontWeight: 600 }}>
-            {audio.masterMuted ? "Muted" : `${audio.masterVolume}%`}
+          <span className="mono value-strong">
+            {audio.masterMuted ? t(lang, "muted") : `${audio.masterVolume}%`}
           </span>
         </div>
         <input
@@ -66,74 +68,58 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
           min={0}
           max={100}
           value={audio.masterVolume}
-          className="tarus-slider"
+          className="tarus-kaydirici"
+          style={dolu(audio.masterVolume)}
           onChange={(e) => handleMaster(Number(e.target.value), false)}
         />
       </div>
 
-      <div className="card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontWeight: 600, fontSize: 12.5, color: "var(--text-strong)" }}>
-            {t(lang, "outputDevice")}
-          </span>
-          <button type="button" className="btn btn-sm" onClick={onRefresh}>
+      <div className="card stack gap-2">
+        <div className="row-between">
+          <strong className="card-label">{t(lang, "outputDevice")}</strong>
+          <button type="button" className="tarus-button tarus-button-secondary is-kucuk" onClick={onRefresh}>
             <RefreshCw size={12} />
             <span>{t(lang, "refresh")}</span>
           </button>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div className="stack gap-2">
           {audio.devices.map((d) => (
             <button
               key={d.id}
               type="button"
               onClick={() => handleDeviceSwitch(d.id)}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "8px 11px",
-                borderRadius: 7,
-                border: "1px solid",
-                borderColor: d.isDefault ? "var(--accent)" : "var(--border-subtle)",
-                background: d.isDefault ? "var(--accent-soft)" : "var(--bg-input)",
-                color: "var(--text-primary)",
-                cursor: "pointer",
-                textAlign: "left"
-              }}
+              className={`device-btn ${d.isDefault ? "active" : ""}`}
             >
-              <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
-                <Speaker size={14} style={{ color: d.isDefault ? "var(--link-blue)" : "var(--text-muted)" }} />
+              <span className="inline-row">
+                <Speaker size={14} className="device-icon" />
                 <span>{d.name}</span>
               </span>
-              {d.isDefault && <span className="badge badge-success">Aktif</span>}
+              {d.isDefault && <span className="tarus-badge is-success">{t(lang, "active")}</span>}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <span style={{ fontWeight: 600, fontSize: 12.5, color: "var(--text-strong)" }}>
-          {t(lang, "appMixer")}
-        </span>
+      <div className="card stack">
+        <strong className="card-label">{t(lang, "appMixer")}</strong>
         {audio.sessions.length === 0 ? (
-          <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{t(lang, "noSessions")}</span>
+          <span className="muted">{t(lang, "noSessions")}</span>
         ) : (
           audio.sessions.map((s) => (
-            <div key={s.id} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+            <div key={s.id} className="stack gap-1">
+              <div className="row-between">
+                <div className="inline-row">
                   <button
                     type="button"
-                    className="icon-btn"
-                    style={{ width: 24, height: 24 }}
+                    className="tarus-icon-button is-kucuk"
                     onClick={() => handleSession(s.id, s.volume, !s.muted)}
                   >
                     {s.muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
                   </button>
-                  <span style={{ fontSize: 12.5 }}>{s.name}</span>
+                  <span>{s.name}</span>
                 </div>
-                <span className="mono" style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
-                  {s.muted ? "Muted" : `${s.volume}%`}
+                <span className="mono muted">
+                  {s.muted ? t(lang, "muted") : `${s.volume}%`}
                 </span>
               </div>
               <input
@@ -141,7 +127,8 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
                 min={0}
                 max={100}
                 value={s.volume}
-                className="tarus-slider"
+                className="tarus-kaydirici"
+                style={dolu(s.volume)}
                 onChange={(e) => handleSession(s.id, Number(e.target.value), false)}
               />
             </div>

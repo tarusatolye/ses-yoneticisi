@@ -1,13 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { AudioState, SesSettings } from "../types/ses";
 
-function isTauriRuntime(): boolean {
+export function isTauriRuntime(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
 
 const FALLBACK_SETTINGS: SesSettings = {
   language: "tr",
-  theme: "dark",
+  theme: "system",
   startAtLogin: false,
   minimizeToTray: true
 };
@@ -60,4 +60,12 @@ export async function setSessionVolume(sessionId: string, volume: number, muted:
 export async function saveEqProfile(profileId: string, bands: number[]): Promise<AudioState> {
   if (!isTauriRuntime()) return getAudioState();
   return invoke<AudioState>("set_eq_profile", { profileId, bands });
+}
+
+export async function openExternal(url: string): Promise<void> {
+  if (!isTauriRuntime()) {
+    window.open(url, "_blank", "noopener");
+    return;
+  }
+  await invoke("open_external", { url });
 }

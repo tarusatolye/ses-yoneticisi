@@ -31,7 +31,7 @@ pub fn default_config() -> SesConfig {
     SesConfig {
         settings: SesSettings {
             language: "tr".to_string(),
-            theme: "dark".to_string(),
+            theme: "system".to_string(),
             start_at_login: false,
             minimize_to_tray: true,
         },

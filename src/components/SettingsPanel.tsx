@@ -1,18 +1,19 @@
 import React from "react";
 import { t } from "../i18n";
+import { normalizeThemeId } from "../theme";
 import type { LanguageId, SesSettings, ThemeId } from "../types/ses";
 
-const THEMES: Array<{ id: ThemeId; label: string; color: string }> = [
-  { id: "system", label: "Sistem", color: "#475569" },
-  { id: "dark", label: "Tarus Koyu", color: "#2563eb" },
-  { id: "light", label: "Tarus Açık", color: "#f8fafc" },
-  { id: "emerald", label: "Zümrüt", color: "#10b981" },
-  { id: "amethyst", label: "Ametist", color: "#8b5cf6" },
-  { id: "amber", label: "Kehribar", color: "#f59e0b" },
-  { id: "rose", label: "Gül", color: "#f43f5e" },
-  { id: "ocean", label: "Okyanus", color: "#0ea5e9" },
-  { id: "cyber", label: "Siber", color: "#06b6d4" },
-  { id: "coffee", label: "Kahve", color: "#c08457" }
+// Renk örnekleri CSS'ten okunur (.theme-<id> sınıfındaki --accent); elle hex yazılmaz.
+const THEMES: Array<{ id: ThemeId; key: string }> = [
+  { id: "system", key: "themeSystem" },
+  { id: "karanlik", key: "themeKaranlik" },
+  { id: "modern", key: "themeModern" },
+  { id: "sage", key: "themeSage" },
+  { id: "ocean", key: "themeOcean" },
+  { id: "forest", key: "themeForest" },
+  { id: "sunset", key: "themeSunset" },
+  { id: "violet", key: "themeViolet" },
+  { id: "sand", key: "themeSand" }
 ];
 
 interface Props {
@@ -21,14 +22,21 @@ interface Props {
   onChange: (next: SesSettings) => void;
 }
 
+const Switch: React.FC<{ on: boolean; onChange: (v: boolean) => void }> = ({ on, onChange }) => (
+  <button type="button" role="switch" aria-checked={on} className={`switch ${on ? "on" : ""}`} onClick={() => onChange(!on)}>
+    <span className="switch-knob" />
+  </button>
+);
+
 export const SettingsPanel: React.FC<Props> = ({ lang, settings, onChange }) => {
+  const activeTheme = normalizeThemeId(settings.theme);
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div className="card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontWeight: 500 }}>{t(lang, "languageLabel")}</span>
+    <div className="stack">
+      <div className="card stack">
+        <div className="row-between">
+          <span>{t(lang, "languageLabel")}</span>
           <select
-            className="tarus-select"
+            className="tarus-input"
             value={settings.language}
             onChange={(e) => onChange({ ...settings, language: e.target.value as LanguageId })}
           >
@@ -38,65 +46,38 @@ export const SettingsPanel: React.FC<Props> = ({ lang, settings, onChange }) => 
         </div>
 
         <div>
-          <div style={{ fontWeight: 500, marginBottom: 8 }}>{t(lang, "themeLabel")}</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 6 }}>
-            {THEMES.map((th) => {
-              const active = settings.theme === th.id;
-              return (
-                <button
-                  key={th.id}
-                  type="button"
-                  className="card"
-                  onClick={() => onChange({ ...settings, theme: th.id })}
-                  style={{
-                    padding: "8px 10px",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 7,
-                    borderColor: active ? "var(--accent)" : "var(--border-subtle)",
-                    background: active ? "var(--accent-soft)" : "var(--bg-input)"
-                  }}
-                >
-                  <span
-                    style={{
-                      width: 11,
-                      height: 11,
-                      borderRadius: "50%",
-                      background: th.color,
-                      border: "1px solid var(--border-strong)",
-                      flexShrink: 0
-                    }}
-                  />
-                  <span style={{ fontSize: 11.5, color: "var(--text-primary)" }}>{th.label}</span>
-                </button>
-              );
-            })}
+          <div className="mb-2">{t(lang, "themeLabel")}</div>
+          <div className="theme-grid">
+            {THEMES.map((th) => (
+              <button
+                key={th.id}
+                type="button"
+                className={`theme-btn ${activeTheme === th.id ? "active" : ""}`}
+                onClick={() => onChange({ ...settings, theme: th.id })}
+              >
+                <span className={`theme-dot ${th.id === "system" ? "is-sistem" : `theme-${th.id}`}`} />
+                {t(lang, th.key)}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
-      <div className="card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span>{t(lang, "startupLabel")}</span>
-          <button
-            type="button"
-            className={`switch ${settings.startAtLogin ? "on" : ""}`}
-            onClick={() => onChange({ ...settings, startAtLogin: !settings.startAtLogin })}
-          >
-            <span className="switch-knob" />
-          </button>
+      <div className="card stack">
+        <div className="row-between">
+          <div>
+            <div>{t(lang, "startupLabel")}</div>
+            <div className="muted">{t(lang, "startupDesc")}</div>
+          </div>
+          <Switch on={settings.startAtLogin} onChange={(v) => onChange({ ...settings, startAtLogin: v })} />
         </div>
 
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span>{t(lang, "minimizeTrayLabel")}</span>
-          <button
-            type="button"
-            className={`switch ${settings.minimizeToTray ? "on" : ""}`}
-            onClick={() => onChange({ ...settings, minimizeToTray: !settings.minimizeToTray })}
-          >
-            <span className="switch-knob" />
-          </button>
+        <div className="row-between">
+          <div>
+            <div>{t(lang, "minimizeTrayLabel")}</div>
+            <div className="muted">{t(lang, "minimizeTrayDesc")}</div>
+          </div>
+          <Switch on={settings.minimizeToTray} onChange={(v) => onChange({ ...settings, minimizeToTray: v })} />
         </div>
       </div>
     </div>

@@ -41,24 +41,22 @@ export const EqPanel: React.FC<Props> = ({ lang, audio, onAudioChange }) => {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div className="card" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Sliders size={15} style={{ color: "var(--link-blue)" }} />
-            <span style={{ fontWeight: 600, fontSize: 13.5, color: "var(--text-strong)" }}>
-              {t(lang, "equalizer")}
-            </span>
-            <span className={`badge ${audio.equalizerAvailable ? "badge-success" : "badge-muted"}`}>
+    <div className="stack">
+      <div className="card stack">
+        <div className="row-between wrap">
+          <div className="inline-row">
+            <Sliders size={15} className="eq-icon" />
+            <strong className="card-label">{t(lang, "equalizer")}</strong>
+            <span className={`tarus-badge ${audio.equalizerAvailable ? "is-success" : "is-neutral"}`}>
               {audio.equalizerBackend}
             </span>
           </div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <div className="inline-row wrap gap-1">
             {audio.eqProfiles.map((p) => (
               <button
                 key={p.id}
                 type="button"
-                className={`btn btn-sm ${p.id === activeProfile.id ? "btn-primary" : ""}`}
+                className={`tarus-button is-kucuk ${p.id === activeProfile.id ? "tarus-button-primary" : "tarus-button-secondary"}`}
                 onClick={() => handleSelectProfile(p)}
               >
                 {p.name}
@@ -66,7 +64,7 @@ export const EqPanel: React.FC<Props> = ({ lang, audio, onAudioChange }) => {
             ))}
             <button
               type="button"
-              className="btn btn-sm"
+              className="tarus-button tarus-button-secondary is-kucuk"
               onClick={() => void saveEqProfile(activeProfile.id, new Array(10).fill(0)).then(onAudioChange)}
             >
               <RotateCcw size={12} />
@@ -75,33 +73,23 @@ export const EqPanel: React.FC<Props> = ({ lang, audio, onAudioChange }) => {
           </div>
         </div>
 
-        <p style={{ fontSize: 11.5, color: audio.equalizerAvailable ? "var(--success)" : "var(--text-muted)" }}>
+        <p className={audio.equalizerAvailable ? "note-ok" : "muted"}>
           {audio.equalizerAvailable ? t(lang, "eqConnectedNote") : t(lang, "eqUnavailableNote")}
         </p>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(10, 1fr)", gap: 6, paddingTop: 6 }}>
+        <div className="eq-grid">
           {activeProfile.bands.map((db, idx) => (
-            <div key={EQ_LABELS[idx]} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-              <span className="mono" style={{ fontSize: 10.5, color: "var(--text-muted)" }}>
-                {db > 0 ? `+${db}` : db}
-              </span>
+            <div key={EQ_LABELS[idx]} className="eq-band">
+              <span className="mono muted">{db > 0 ? `+${db}` : db}</span>
               <input
                 type="range"
                 min={-12}
                 max={12}
                 value={db}
+                className="eq-slider"
                 onChange={(e) => handleEqBand(idx, Number(e.target.value))}
-                style={{
-                  writingMode: "vertical-lr",
-                  direction: "rtl",
-                  height: 120,
-                  accentColor: "var(--accent)",
-                  cursor: "pointer"
-                }}
               />
-              <span className="mono" style={{ fontSize: 10, color: "var(--text-muted)" }}>
-                {EQ_LABELS[idx]}
-              </span>
+              <span className="mono muted">{EQ_LABELS[idx]}</span>
             </div>
           ))}
         </div>

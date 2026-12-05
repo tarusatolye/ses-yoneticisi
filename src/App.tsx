@@ -1,22 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { Info, RefreshCw, Settings, Sliders, Volume2 } from "lucide-react";
-import { getAudioState, getSettings, updateSettings } from "./api/tauri";
+import { getAudioState, getSettings, openExternal, updateSettings } from "./api/tauri";
 import { EqPanel } from "./components/EqPanel";
 import { MixerPanel } from "./components/MixerPanel";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { t } from "./i18n";
-import type { AudioState, SesSettings, ThemeId } from "./types/ses";
+import { applyTheme } from "./theme";
+import type { AudioState, SesSettings } from "./types/ses";
 
 type TabId = "mixer" | "eq" | "settings" | "about";
 
-function resolveDomTheme(theme: ThemeId): string {
-  if (theme === "system") {
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
-      ? "light"
-      : "dark";
-  }
-  return theme;
-}
+const REPO_URL = "https://github.com/tarusatolye/ses-yoneticisi";
+const TERMS_URL = `${REPO_URL}/blob/main/KULLANIM-SOZLESMESI.md`;
 
 export const App: React.FC = () => {
   const [settings, setSettings] = useState<SesSettings | null>(null);
@@ -27,19 +22,32 @@ export const App: React.FC = () => {
     const [cfg, aud] = await Promise.all([getSettings(), getAudioState()]);
     setSettings(cfg);
     setAudio(aud);
-    document.documentElement.setAttribute("data-theme", resolveDomTheme(cfg.theme));
   };
 
   useEffect(() => {
     void loadAll();
   }, []);
 
+  // Tema: html.theme-<id>; "system" seçiliyse işletim sistemi değişimini izler.
+  const theme = settings?.theme;
+  useEffect(() => {
+    if (!theme) return;
+    applyTheme(theme);
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const onChange = () => applyTheme(theme);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [theme]);
+
+  useEffect(() => {
+    if (settings) document.documentElement.lang = settings.language;
+  }, [settings?.language]);
+
   if (!settings || !audio) return null;
 
   const lang = settings.language;
 
   const handleSettingsChange = async (next: SesSettings) => {
-    document.documentElement.setAttribute("data-theme", resolveDomTheme(next.theme));
     const saved = await updateSettings(next);
     setSettings(saved);
   };
@@ -58,11 +66,9 @@ export const App: React.FC = () => {
           <div className="hub-logo-badge">
             <Volume2 size={18} />
           </div>
-          <div>
-            <div style={{ fontWeight: 700, fontSize: 13.5, color: "var(--text-strong)" }}>
-              {t(lang, "appTitle")}
-            </div>
-            <div style={{ fontSize: 11, color: "var(--text-muted)" }}>v0.1.0</div>
+          <div className="hub-brand-text">
+            {t(lang, "appTitle")}
+            <small>{__APP_VERSION__}</small>
           </div>
         </div>
 
@@ -82,16 +88,18 @@ export const App: React.FC = () => {
           ))}
         </nav>
 
-        <div style={{ padding: "8px 10px", fontSize: 11, color: "var(--text-muted)", borderTop: "1px solid var(--border-subtle)" }}>
-          tarus.tr · Ses Yöneticisi
-        </div>
+        <div className="hub-foot">tarus.tr</div>
       </aside>
 
       <main className="hub-main">
         <header className="hub-topbar">
-          <span style={{ fontSize: 12.5, color: "var(--text-muted)" }}>{t(lang, "appSubtitle")}</span>
+          <span className="muted">{t(lang, "appSubtitle")}</span>
           <div className="hub-topbar-actions">
-            <button type="button" className="btn btn-sm" onClick={() => void getAudioState().then(setAudio)}>
+            <button
+              type="button"
+              className="tarus-button tarus-button-secondary is-kucuk"
+              onClick={() => void getAudioState().then(setAudio)}
+            >
               <RefreshCw size={13} />
               <span>{t(lang, "refresh")}</span>
             </button>
@@ -119,13 +127,20 @@ export const App: React.FC = () => {
           )}
 
           {tab === "about" && (
-            <div className="card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <div style={{ fontWeight: 700, fontSize: 15, color: "var(--text-strong)" }}>
-                Ses Yöneticisi 0.1.0
+            <div className="card stack">
+              <h2 className="card-title">{t(lang, "appTitle")}</h2>
+              <p className="muted">{t(lang, "aboutDesc")}</p>
+              <div className="muted">
+                {t(lang, "version")}: {__APP_VERSION__}
               </div>
-              <p style={{ fontSize: 12.5, color: "var(--text-muted)" }}>{t(lang, "aboutDesc")}</p>
-              <div className="mono" style={{ fontSize: 11.5, color: "var(--link-blue)" }}>
-                https://github.com/tarusatolye/ses-yoneticisi
+              <div className="muted">{t(lang, "license")}</div>
+              <div className="about-links">
+                <a className="link mono" href={REPO_URL} onClick={(e) => { e.preventDefault(); void openExternal(REPO_URL); }}>
+                  {REPO_URL}
+                </a>
+                <a className="link" href={TERMS_URL} onClick={(e) => { e.preventDefault(); void openExternal(TERMS_URL); }}>
+                  {t(lang, "terms")}
+                </a>
               </div>
             </div>
           )}
