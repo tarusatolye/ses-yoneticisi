@@ -2,6 +2,7 @@ import React from "react";
 import { RotateCcw, Sliders } from "lucide-react";
 import { saveEqProfile } from "../api/tauri";
 import { t } from "../i18n";
+import { Dugme } from "./ayarlar";
 import type { AudioState, EqProfile, LanguageId } from "../types/ses";
 
 const EQ_LABELS = ["31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
@@ -56,23 +57,15 @@ export const EqPanel: React.FC<Props> = ({ lang, audio, onAudioChange }) => {
           </div>
           <div className="inline-row wrap gap-1">
             {audio.eqProfiles.map((p) => (
-              <button
+              <Dugme
                 key={p.id}
-                type="button"
-                className={`tarus-button is-kucuk ${p.id === activeProfile.id ? "tarus-button-primary" : "tarus-button-secondary"}`}
+                gorunum={p.id === activeProfile.id ? "birincil" : "ikincil"}
                 onClick={() => handleSelectProfile(p)}
               >
                 {p.name}
-              </button>
+              </Dugme>
             ))}
-            <button
-              type="button"
-              className="tarus-button tarus-button-secondary is-kucuk"
-              onClick={() => void saveEqProfile(activeProfile.id, new Array(10).fill(0)).then(onAudioChange)}
-            >
-              <RotateCcw size={ICON} strokeWidth={ICON_CIZGI} />
-              <span>{t(lang, "eqFlat")}</span>
-            </button>
+            <Dugme simge={RotateCcw} onClick={() => void saveEqProfile(activeProfile.id, new Array(10).fill(0)).then(onAudioChange)}>{t(lang, "eqFlat")}</Dugme>
           </div>
         </div>
 
@@ -83,7 +76,7 @@ export const EqPanel: React.FC<Props> = ({ lang, audio, onAudioChange }) => {
         <div className="eq-grid">
           {activeProfile.bands.map((db, idx) => (
             <div key={EQ_LABELS[idx]} className="eq-band">
-              <span className="mono muted">{db > 0 ? `+${db}` : db}</span>
+              <span className="tarus-tabular muted">{db > 0 ? `+${db}` : db}</span>
               <input
                 type="range"
                 min={-12}
@@ -92,7 +85,7 @@ export const EqPanel: React.FC<Props> = ({ lang, audio, onAudioChange }) => {
                 className="eq-slider"
                 onChange={(e) => handleEqBand(idx, Number(e.target.value))}
               />
-              <span className="mono muted">{EQ_LABELS[idx]}</span>
+              <span className="tarus-tabular muted">{EQ_LABELS[idx]}</span>
             </div>
           ))}
         </div>

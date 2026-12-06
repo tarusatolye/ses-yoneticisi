@@ -2,7 +2,7 @@ import React from "react";
 import { Mic, MicOff, RefreshCw, Speaker, Volume2, VolumeX } from "lucide-react";
 import { setDefaultInputDevice, setDefaultOutputDevice, setInputVolume, setMasterVolume, setSessionVolume } from "../api/tauri";
 import { t } from "../i18n";
-import { BosDurum } from "./ayarlar";
+import { BosDurum, Dugme, SimgeDugmesi } from "./ayarlar";
 import type { AudioAppSession, AudioDeviceInfo, AudioState, LanguageId } from "../types/ses";
 
 const dolu = (v: number) => ({ "--kaydirici-dolu": `${v}%` }) as React.CSSProperties;
@@ -74,18 +74,12 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
       <div className="card stack">
         <div className="row-between">
           <div className="inline-row">
-            <button
-              type="button"
-              className="tarus-icon-button"
-              onClick={() => handleMaster(audio.masterVolume, !audio.masterMuted)}
-            >
-              {audio.masterMuted ? <VolumeX size={ICON} strokeWidth={ICON_CIZGI} /> : <Volume2 size={ICON} strokeWidth={ICON_CIZGI} />}
-            </button>
+            <SimgeDugmesi simge={audio.masterMuted ? VolumeX : Volume2} etiket={t(lang, "masterVolume")} onClick={() => handleMaster(audio.masterVolume, !audio.masterMuted)} />
             <strong>{t(lang, "masterVolume")}</strong>
           </div>
-          <span className="mono value-strong">
+          <strong className="tarus-tabular">
             {audio.masterMuted ? t(lang, "muted") : `${audio.masterVolume}%`}
-          </span>
+          </strong>
         </div>
         <input
           type="range"
@@ -101,10 +95,7 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
       <div className="card stack gap-2">
         <div className="row-between">
           <strong className="card-label">{t(lang, "outputDevice")}</strong>
-          <button type="button" className="tarus-button tarus-button-secondary is-kucuk" onClick={onRefresh}>
-            <RefreshCw size={ICON} strokeWidth={ICON_CIZGI} />
-            <span>{t(lang, "refresh")}</span>
-          </button>
+          <Dugme simge={RefreshCw} onClick={onRefresh}>{t(lang, "refresh")}</Dugme>
         </div>
         <div className="stack gap-2">
           {outputDevices.map((d) => (
@@ -127,10 +118,7 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
       <div className="card stack gap-2">
         <div className="row-between">
           <strong className="card-label">{t(lang, "inputDevice")}</strong>
-          <button type="button" className="tarus-button tarus-button-secondary is-kucuk" onClick={onRefresh}>
-            <RefreshCw size={ICON} strokeWidth={ICON_CIZGI} />
-            <span>{t(lang, "refresh")}</span>
-          </button>
+          <Dugme simge={RefreshCw} onClick={onRefresh}>{t(lang, "refresh")}</Dugme>
         </div>
         <div className="stack gap-2">
           {audio.inputDevices.map((d) => (
@@ -150,18 +138,12 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
         </div>
         <div className="row-between">
           <div className="inline-row">
-            <button
-              type="button"
-              className="tarus-icon-button"
-              onClick={() => handleInput(audio.inputVolume, !audio.inputMuted)}
-            >
-              {audio.inputMuted ? <MicOff size={ICON} strokeWidth={ICON_CIZGI} /> : <Mic size={ICON} strokeWidth={ICON_CIZGI} />}
-            </button>
+            <SimgeDugmesi simge={audio.inputMuted ? MicOff : Mic} etiket={t(lang, "micVolume")} onClick={() => handleInput(audio.inputVolume, !audio.inputMuted)} />
             <strong>{t(lang, "micVolume")}</strong>
           </div>
-          <span className="mono value-strong">
+          <strong className="tarus-tabular">
             {audio.inputMuted ? t(lang, "muted") : `${audio.inputVolume}%`}
-          </span>
+          </strong>
         </div>
         <input
           type="range"
@@ -183,16 +165,10 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
             <div key={s.id} className="stack gap-1">
               <div className="row-between">
                 <div className="inline-row">
-                  <button
-                    type="button"
-                    className="tarus-icon-button is-kucuk"
-                    onClick={() => handleSession(s.id, s.volume, !s.muted)}
-                  >
-                    {s.muted ? <VolumeX size={ICON} strokeWidth={ICON_CIZGI} /> : <Volume2 size={ICON} strokeWidth={ICON_CIZGI} />}
-                  </button>
+                  <SimgeDugmesi simge={s.muted ? VolumeX : Volume2} etiket={s.name} onClick={() => handleSession(s.id, s.volume, !s.muted)} />
                   <span>{s.name}</span>
                 </div>
-                <span className="mono muted">
+                <span className="tarus-tabular muted">
                   {s.muted ? t(lang, "muted") : `${s.volume}%`}
                 </span>
               </div>

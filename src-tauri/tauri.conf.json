@@ -14,13 +14,14 @@
       {
         "label": "main",
         "title": "Ses Yöneticisi",
-        "width": 840,
-        "height": 620,
-        "minWidth": 720,
-        "minHeight": 500,
+        "width": 780,
+        "height": 600,
+        "minWidth": 680,
+        "minHeight": 480,
         "resizable": true,
         "decorations": true,
-        "visible": true
+        "visible": true,
+        "center": true
       }
     ],
     "security": {
