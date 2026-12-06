@@ -1,49 +1,50 @@
-import React, { useEffect, useRef, useState } from "react";
-import logoUrl from "./assets/ses-yoneticisi.svg";
-import { RefreshCw, Sliders, Volume2 } from "lucide-react";
-import { getAudioState, getConfigPath, getSettings, isTauriRuntime, openExternal, updateSettings } from "./api/tauri";
-import { AyarlarSayfasi, GenelBolumu, GuncellemeKarti, HakkindaSayfasi, type UcuncuTaraf, YanMenu, type YanOge, YAN_AYARLAR, YAN_HAKKINDA, TemaBolumu, AyarSatiri, Anahtar, Dugme, SimgeDugmesi, UygulamaKabugu } from "./components/ayarlar";
-import { EqPanel } from "./components/EqPanel";
-import { MixerPanel } from "./components/MixerPanel";
-import { t } from "./i18n";
-import { applyTheme, normalizeThemeId } from "./theme";
-import { checkForUpdate, downloadAndInstall, gunGectiMi, restart, type UpdateState } from "./updater";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { getAudioState, getConfigPath, getSettings, isTauriRuntime, onEvent, updateSettings } from "./api/tauri";
+import { AnaPencere } from "./components/AnaPencere";
+import { Popup } from "./components/Popup";
+import { applyTheme } from "./theme";
+import { checkForUpdate, gunGectiMi } from "./updater";
 import type { AudioState, SesSettings } from "./types/ses";
 
-
-type TabId = "mixer" | "eq" | typeof YAN_AYARLAR | typeof YAN_HAKKINDA;
-
-const REPO_URL = "https://github.com/tarusatolye/ses-yoneticisi";
-const TERMS_URL = `${REPO_URL}/blob/main/KULLANIM-SOZLESMESI.md`;
-const UCUNCU_TARAF: UcuncuTaraf[] = [
-  { ad: "Tauri", lisans: "MIT / Apache-2.0", url: "https://github.com/tauri-apps/tauri" },
-  { ad: "React", lisans: "MIT", url: "https://github.com/facebook/react" },
-  { ad: "lucide-react", lisans: "ISC", url: "https://github.com/lucide-icons/lucide" },
-  { ad: "Tailwind CSS", lisans: "MIT", url: "https://github.com/tailwindlabs/tailwindcss" },
-  { ad: "serde / serde_json", lisans: "MIT / Apache-2.0", url: "https://github.com/serde-rs/serde" },
-  { ad: "windows (Rust)", lisans: "MIT / Apache-2.0", url: "https://github.com/microsoft/windows-rs" }
-];
+/** "main" = tepsi açılır penceresi (popup); "pencere" = tam kip ana pencere (EQ, Ayarlar, Hakkında). */
+function windowLabel(): string {
+  if (isTauriRuntime()) return getCurrentWindow().label;
+  const v = new URLSearchParams(window.location.search).get("view");
+  return v === "pencere" || v === "settings" ? "pencere" : "main";
+}
 
 export const App: React.FC = () => {
   const [settings, setSettings] = useState<SesSettings | null>(null);
   const [audio, setAudio] = useState<AudioState | null>(null);
-  const [tab, setTab] = useState<TabId>("mixer");
   const [yeniSurum, setYeniSurum] = useState<string | null>(null);
-  const [durum, setDurum] = useState<UpdateState>({ kind: "idle" });
   const [ayarDosyasi, setAyarDosyasi] = useState("");
   const settingsRef = useRef<SesSettings | null>(null);
   settingsRef.current = settings;
+  const surukleme = useRef(false);
+  const label = windowLabel();
+  const popup = label === "main";
 
-  const loadAll = async () => {
-    const [cfg, aud] = await Promise.all([getSettings(), getAudioState()]);
-    setSettings(cfg);
-    setAudio(aud);
-  };
+  const yukle = useCallback(() => {
+    void getSettings().then(setSettings);
+    if (!surukleme.current) void getAudioState().then(setAudio);
+  }, []);
 
   useEffect(() => {
-    void loadAll();
+    yukle();
     void getConfigPath().then(setAyarDosyasi);
-  }, []);
+    const un: Array<() => void> = [];
+    // Ayar/EQ değişimi (öteki pencereden) ve popup'ın açılışı: yeniden oku
+    for (const ad of ["config-changed", "popup-shown"]) void onEvent(ad, yukle).then((u) => un.push(u));
+    window.addEventListener("focus", yukle);
+    // Açık popup: oturumlar kendiliğinden değişir (uygulama sesi açıp kapatır)
+    const aralik = popup ? window.setInterval(() => document.hasFocus() && yukle(), 3000) : undefined;
+    return () => {
+      un.forEach((u) => u());
+      window.removeEventListener("focus", yukle);
+      if (aralik) window.clearInterval(aralik);
+    };
+  }, [yukle, popup]);
 
   // Tema: html.theme-<id>; "system" seçiliyse işletim sistemi değişimini izler.
   const theme = settings?.theme;
@@ -58,12 +59,14 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (settings) document.documentElement.lang = settings.language;
-  }, [settings?.language]);
+    document.body.classList.toggle("is-popup", popup);
+  }, [settings?.language, popup]);
 
-  // Otomatik güncelleme denetimi: açılışta ve günde bir, hata sessizce yutulur.
+  // Otomatik güncelleme denetimi: yalnız açılır pencerede (her zaman yüklü); açılışta ve günde bir.
+  // Hata sessizce yutulur (elle denetim Hakkında'dadır).
   const auto = settings?.autoUpdateCheck;
   useEffect(() => {
-    if (!auto || !isTauriRuntime()) return;
+    if (!popup || !auto || !isTauriRuntime()) return;
     const run = () => {
       const cur = settingsRef.current;
       if (!cur || !cur.autoUpdateCheck || !gunGectiMi(cur.lastUpdateCheck)) return;
@@ -77,109 +80,18 @@ export const App: React.FC = () => {
     const first = window.setTimeout(run, 5000);
     const every = window.setInterval(run, 60 * 60 * 1000);
     return () => { window.clearTimeout(first); window.clearInterval(every); };
-  }, [auto]);
+  }, [popup, auto]);
 
   if (!settings || !audio) return null;
 
-  const lang = settings.language;
-  const save = (next: SesSettings) => {
+  const kaydet = (next: SesSettings) => {
     setSettings(next);
     void updateSettings(next).then(setSettings);
   };
 
-  const denetle = async () => {
-    setDurum({ kind: "checking" });
-    try {
-      const u = await checkForUpdate();
-      save({ ...settings, lastUpdateCheck: Date.now() });
-      if (!u) return setDurum({ kind: "none" });
-      setDurum({ kind: "downloading", version: u.version, percent: null });
-      await downloadAndInstall((percent) => setDurum({ kind: "downloading", version: u.version, percent }));
-      setDurum({ kind: "ready", version: u.version });
-    } catch (e) {
-      console.error(e);
-      setDurum({ kind: "error", message: String(e) });
-    }
-  };
-
-  const logo = <img src={logoUrl} alt="" draggable={false} />;
-
-  const ayarlar = (
-    <AyarlarSayfasi
-      dil={lang}
-      tema={<TemaBolumu dil={lang} tema={normalizeThemeId(settings.theme)} onDegis={(th) => save({ ...settings, theme: th })} />}
-      genel={
-        <GenelBolumu
-          dil={lang}
-          onDil={(l) => save({ ...settings, language: l })}
-          giristeBaslat={settings.startAtLogin}
-          onGiristeBaslat={(v) => save({ ...settings, startAtLogin: v })}
-          ayarDosyasi={ayarDosyasi}
-          ek={
-            <AyarSatiri etiket={t(lang, "minimizeTrayLabel")} aciklama={t(lang, "minimizeTrayDesc")}>
-              <Anahtar
-                acik={settings.minimizeToTray}
-                onDegis={(v) => save({ ...settings, minimizeToTray: v })}
-                etiket={t(lang, "minimizeTrayLabel")}
-              />
-            </AyarSatiri>
-          }
-        />
-      }
-    />
-  );
-
-  const hakkinda = (
-      <HakkindaSayfasi
-        dil={lang}
-        uygulama={t(lang, "appTitle")}
-        simge={logo}
-        surum={__APP_VERSION__}
-        aciklama={t(lang, "aboutDesc")}
-        depoUrl={REPO_URL}
-        sozlesmeUrl={TERMS_URL}
-        onBaglanti={(u) => void openExternal(u)}
-        ucuncuTaraf={UCUNCU_TARAF}
-        guncelleme={
-          <GuncellemeKarti
-            dil={lang}
-            durum={durum}
-            otomatik={settings.autoUpdateCheck}
-            onOtomatik={(v) => save({ ...settings, autoUpdateCheck: v })}
-            onDenetle={() => void denetle()}
-            onYenidenBaslat={() => void restart()}
-          />
-        }
-      />
-  );
-
-  const ogeler: YanOge[] = [
-    { id: "mixer", ad: t(lang, "navMixer"), simge: Volume2 },
-    { id: "eq", ad: t(lang, "navEq"), simge: Sliders }
-  ];
-  const yenile = () => void getAudioState().then(setAudio);
-
-  return (
-    <UygulamaKabugu
-      kip="tam"
-      uygulama={t(lang, "appTitle")}
-      simge={logo}
-      baslikSag={
-        yeniSurum ? (
-          <Dugme gorunum="birincil" onClick={() => setTab(YAN_HAKKINDA)}>
-            {t(lang, "updateBanner").replace("{v}", yeniSurum)}
-          </Dugme>
-        ) : undefined
-      }
-      arac={<SimgeDugmesi simge={RefreshCw} etiket={t(lang, "refresh")} onClick={yenile} />}
-      yan={<YanMenu dil={lang} ogeler={ogeler} aktif={tab} onSec={(id) => setTab(id as TabId)} />}
-      surum={__APP_VERSION__}
-      onBaglanti={(u) => void openExternal(u)}
-    >
-      {tab === "mixer" && <MixerPanel lang={lang} audio={audio} onAudioChange={setAudio} onRefresh={yenile} />}
-      {tab === "eq" && <EqPanel lang={lang} audio={audio} onAudioChange={setAudio} />}
-      {tab === YAN_AYARLAR && ayarlar}
-      {tab === YAN_HAKKINDA && hakkinda}
-    </UygulamaKabugu>
+  return popup ? (
+    <Popup settings={settings} audio={audio} onAudioChange={setAudio} yeniSurum={yeniSurum} surukleme={surukleme} />
+  ) : (
+    <AnaPencere settings={settings} audio={audio} onAudioChange={setAudio} onKaydet={kaydet} ayarDosyasi={ayarDosyasi} />
   );
 };

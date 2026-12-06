@@ -12,6 +12,9 @@
   --ses-eq-yukseklik: calc(var(--sp-8) * 4);
   /* Uygulama rengi (marka.json: ses-yoneticisi.renk). Kit, ana pencere ve Ayarlar'da --accent'i buna bağlar. */
   --uygulama-renk: #F59E0B;
+  /* Tepsi açılır penceresi (standart: 340 genişlik; yükseklik içerikten; 100vh KULLANILMAZ, pencereyi kırpar) */
+  --ses-popup-genislik: calc(var(--sp-8) * 10 + var(--sp-5));
+  --ses-popup-azami: calc(var(--sp-8) * 27 + var(--sp-4));
 }
 
 html, body, #root { margin: 0; height: 100%; }
@@ -23,6 +26,8 @@ body {
   user-select: none;
   transition: none;
 }
+body.is-popup { background: transparent; overflow: hidden; }
+body.is-popup, body.is-popup #root { height: auto; }
 * { box-sizing: border-box; }
 button { font-family: inherit; }
 
@@ -48,17 +53,6 @@ p { margin: 0; }
 .card-label { font-size: var(--fs-md); color: var(--text); }
 .tarus-badge { flex-shrink: 0; }
 
-/* ---- Mikser ---- */
-.device-btn {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); cursor: pointer; text-align: left;
-  border: var(--ses-cizgi) solid var(--bdr-1); background: var(--input-bg); color: var(--text); font-size: var(--fs-md);
-}
-.device-btn:hover { background: var(--ovl-3); }
-.device-btn.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.device-icon { color: var(--muted); }
-.device-btn.active .device-icon { color: var(--accent-lt); }
-
 /* ---- EQ ---- */
 .eq-icon { color: var(--accent-lt); }
 .eq-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: var(--sp-2); padding-top: var(--sp-2); }
@@ -70,7 +64,22 @@ p { margin: 0; }
 
 
 
-/* Seçili cihaz etiketi: renk tonu üzerinde okunurluk için opak kart zemini */
-.device-btn.active .tarus-badge { background: var(--card); }
 /* EQ profil düğmeleri: seçili olan vurgu tonu + metin rengi (birincil düğme metni parlak vurguda okunmaz) */
 .profil-btn.is-aktif { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
+
+/* ---- Açılır pencere ---- */
+.ses-kabuk-kok { width: var(--ses-popup-genislik); max-height: var(--ses-popup-azami); overflow-y: auto; }
+.pop-card {
+  background: var(--yuzey-kart); border: var(--ses-cizgi) solid var(--bdr-2); border-radius: var(--r-md);
+  padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-3);
+}
+.pop-row { display: flex; flex-direction: column; gap: var(--sp-1); }
+.pop-row-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.pop-title {
+  display: inline-flex; align-items: center; gap: var(--sp-1); min-width: 0; color: var(--text);
+  font-size: var(--fs-md); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pop-title.is-ince { font-weight: 400; }
+.pop-value { color: var(--muted); font-size: var(--fs-sm); flex-shrink: 0; }
+.pop-baslik { font-size: var(--fs-sm); color: var(--muted); }
+.pop-profiller { display: flex; flex-wrap: wrap; gap: var(--sp-1); }

@@ -4,6 +4,7 @@ const TR: Record<string, string> = {
   appTitle: "Ses Yöneticisi",
   appSubtitle: "Sistem ses mikseri, çıkış cihazları ve ekolayzır",
   navMixer: "Ses Mikseri",
+  openSettings: "Ayarlar",
   navEq: "Ekolayzır",
   navSettings: "Ayarlar",
   updateBanner: "Yeni sürüm: {v}",
@@ -23,8 +24,6 @@ const TR: Record<string, string> = {
   eqConnectedNote: "Equalizer APO bağlı — değişiklikler sistem genelinde uygulanır.",
   eqUnavailableNote:
     "Canlı sistem geneli EQ için Windows'ta Equalizer APO (veya Linux'ta PipeWire) gerekir; profiller burada kaydedilir.",
-  minimizeTrayLabel: "Tepsiye Küçült",
-  minimizeTrayDesc: "Pencere kapatıldığında uygulama sistem tepsisinde çalışmaya devam eder.",
   aboutDesc:
     "Ses Yöneticisi; Windows (WASAPI + Equalizer APO), Linux (PipeWire) ve macOS (CoreAudio) için bağımsız ses kontrolü ve 10-bant ekolayzır uygulamasıdır.",
   repository: "Kaynak Kodu"
@@ -34,6 +33,7 @@ const EN: Record<string, string> = {
   appTitle: "Ses Yöneticisi",
   appSubtitle: "System audio mixer, output switching, and equalizer",
   navMixer: "Audio Mixer",
+  openSettings: "Settings",
   navEq: "10-Band EQ",
   navSettings: "Settings",
   updateBanner: "New version: {v}",
@@ -53,8 +53,6 @@ const EN: Record<string, string> = {
   eqConnectedNote: "Equalizer APO linked — changes apply system-wide.",
   eqUnavailableNote:
     "System-wide EQ requires Equalizer APO on Windows (or PipeWire on Linux); profiles are persisted locally.",
-  minimizeTrayLabel: "Minimize to Tray",
-  minimizeTrayDesc: "When the window is closed, the app keeps running in the system tray.",
   aboutDesc:
     "Ses Yöneticisi is a standalone cross-platform audio mixer, playback switcher, and 10-band equalizer built for Tarus.",
   repository: "Source Code"

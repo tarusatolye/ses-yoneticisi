@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { AudioState, SesSettings } from "../types/ses";
 
 export function isTauriRuntime(): boolean {
@@ -38,7 +39,11 @@ export async function getAudioState(): Promise<AudioState> {
       inputDevices: [{ id: "mic", name: "Mikrofon (Realtek Audio)", isDefault: true, isInput: true }],
       inputVolume: 80,
       inputMuted: false,
-      sessions: [],
+      sessions: [
+        { id: "s1", name: "Spotify", processId: 101, volume: 72, muted: false },
+        { id: "s2", name: "Chrome", processId: 102, volume: 40, muted: false },
+        { id: "s3", name: "Discord", processId: 103, volume: 0, muted: true }
+      ],
       equalizerBackend: "ProfileOnly",
       equalizerAvailable: false,
       activeEqProfileId: "flat",
@@ -88,4 +93,16 @@ export async function setInputVolume(volume: number, muted: boolean): Promise<vo
 export async function setDefaultInputDevice(deviceId: string): Promise<void> {
   if (!isTauriRuntime()) return;
   await invoke("set_default_input_device", { deviceId });
+}
+
+export const resizePopup = (height: number) => isTauriRuntime() ? invoke<void>("resize_popup", { height }) : Promise.resolve();
+export const openSettings = () => isTauriRuntime() ? invoke<void>("open_settings") : Promise.resolve();
+
+export async function onEventPayload<T>(name: string, cb: (payload: T) => void): Promise<UnlistenFn> {
+  if (!isTauriRuntime()) return () => {};
+  return listen<T>(name, (e) => cb(e.payload));
+}
+export async function onEvent(name: string, cb: () => void): Promise<UnlistenFn> {
+  if (!isTauriRuntime()) return () => {};
+  return listen(name, cb);
 }
