@@ -2,6 +2,7 @@ import React from "react";
 import { Mic, MicOff, RefreshCw, Speaker, Volume2, VolumeX } from "lucide-react";
 import { setDefaultInputDevice, setDefaultOutputDevice, setInputVolume, setMasterVolume, setSessionVolume } from "../api/tauri";
 import { t } from "../i18n";
+import { BosDurum } from "./ayarlar";
 import type { AudioAppSession, AudioDeviceInfo, AudioState, LanguageId } from "../types/ses";
 
 const dolu = (v: number) => ({ "--kaydirici-dolu": `${v}%` }) as React.CSSProperties;
@@ -176,7 +177,7 @@ export const MixerPanel: React.FC<Props> = ({ lang, audio, onAudioChange, onRefr
       <div className="card stack">
         <strong className="card-label">{t(lang, "appMixer")}</strong>
         {audio.sessions.length === 0 ? (
-          <span className="muted">{t(lang, "noSessions")}</span>
+          <BosDurum kompakt simge={Speaker} baslik={t(lang, "noSessionsTitle")} aciklama={t(lang, "noSessions")} />
         ) : (
           audio.sessions.map((s) => (
             <div key={s.id} className="stack gap-1">

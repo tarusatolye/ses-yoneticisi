@@ -10,6 +10,8 @@
   --ses-yan-genislik: 220px;
   --ses-kontrol-h: 28px;
   --ses-eq-yukseklik: 120px;
+  /* Uygulama rengi (marka.json: ses-yoneticisi.renk). Kit, ana pencere ve Ayarlar'da --accent'i buna bağlar. */
+  --uygulama-renk: #F59E0B;
 }
 
 html, body, #root { margin: 0; height: 100%; }
@@ -58,31 +60,10 @@ p { margin: 0; }
 .tarus-icon-button:hover { background: var(--ovl-3); color: var(--text); }
 .tarus-badge { flex-shrink: 0; }
 
-/* ---- Ana yerleşim ---- */
-.hub-shell { display: flex; height: 100vh; background: var(--bg); }
-.hub-sidebar {
-  width: var(--ses-yan-genislik); flex-shrink: 0; background: var(--yuzey-panel); border-right: 1px solid var(--bdr-1);
-  padding: var(--sp-4) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-1);
-}
-.hub-brand { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-2) var(--sp-4); }
-.hub-logo-badge {
-  width: 30px; height: 30px; border-radius: var(--r-marka); flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-}
-.hub-logo-badge > img { width: 100%; height: 100%; display: block; }
-.hub-brand-text { font-weight: 700; font-size: var(--fs-sm); color: var(--text); line-height: 1.2; }
-.hub-brand-text small { display: block; font-weight: 400; color: var(--muted); font-size: var(--fs-xs); }
-.hub-nav { display: flex; flex-direction: column; gap: var(--sp-1); flex: 1; }
-.hub-foot { padding: var(--sp-2) var(--sp-3); font-size: var(--fs-xs); color: var(--muted); border-top: 1px solid var(--bdr-1); }
-.hub-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.hub-topbar {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-6); border-bottom: 1px solid var(--bdr-1);
-}
-.hub-topbar-actions { display: flex; gap: var(--sp-2); }
-.hub-content { flex: 1; overflow-y: auto; padding: var(--sp-6); user-select: text; }
+/* ---- Yan menü (kit yan panel yuvası) ---- */
+.yan-menu { display: flex; flex-direction: column; gap: var(--sp-1); }
 .nav-item {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  display: flex; align-items: center; justify-content: flex-start; gap: var(--sp-2);
   padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); border: 1px solid transparent;
   background: transparent; color: var(--muted); cursor: pointer; font-size: var(--fs-md); font-weight: 500; text-align: left;
   transition: background var(--t-fast), color var(--t-fast);
@@ -92,7 +73,6 @@ p { margin: 0; }
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   border-color: var(--bdr-2); color: var(--text);
 }
-.nav-item-left { display: flex; align-items: center; gap: var(--sp-2); }
 
 /* ---- Mikser ---- */
 .device-btn {
@@ -115,5 +95,6 @@ p { margin: 0; }
   accent-color: var(--accent); cursor: pointer;
 }
 
-/* Ayarlar, ana pencerenin içinde sayfa olarak açılır: kit sayfası içerik alanını doldurur. */
-.hub-main > .tarus-ayar-sayfa { flex: 1; min-height: 0; }
+
+.durum-baglanti { color: var(--accent-lt); cursor: pointer; text-decoration: none; }
+.durum-baglanti:hover { text-decoration: underline; }

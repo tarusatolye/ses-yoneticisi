@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import logoUrl from "./assets/ses-yoneticisi.svg";
 import { RefreshCw, Settings, Sliders, Volume2 } from "lucide-react";
 import { getAudioState, getConfigPath, getSettings, isTauriRuntime, openExternal, updateSettings } from "./api/tauri";
-import { AyarlarSayfasi, GenelBolumu, GuncellemeKarti, HakkindaBolumu, type UcuncuTaraf, TemaBolumu, AyarSatiri, Anahtar } from "./components/ayarlar";
+import { AyarlarSayfasi, GenelBolumu, GuncellemeKarti, HakkindaBolumu, type UcuncuTaraf, TemaBolumu, AyarSatiri, Anahtar, Dugme, SimgeDugmesi, UygulamaKabugu } from "./components/ayarlar";
 import { EqPanel } from "./components/EqPanel";
 import { MixerPanel } from "./components/MixerPanel";
 import { t } from "./i18n";
@@ -159,21 +159,26 @@ export const App: React.FC = () => {
 
   const navItems: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
     { id: "mixer", label: t(lang, "navMixer"), icon: <Volume2 size={ICON} strokeWidth={ICON_CIZGI} /> },
-    { id: "eq", label: t(lang, "navEq"), icon: <Sliders size={ICON} strokeWidth={ICON_CIZGI} /> }
+    { id: "eq", label: t(lang, "navEq"), icon: <Sliders size={ICON} strokeWidth={ICON_CIZGI} /> },
+    { id: "settings", label: t(lang, "navSettings"), icon: <Settings size={ICON} strokeWidth={ICON_CIZGI} /> }
   ];
+  const yenile = () => void getAudioState().then(setAudio);
 
   return (
-    <div className="hub-shell">
-      <aside className="hub-sidebar">
-        <div className="hub-brand">
-          <div className="hub-logo-badge">{logo}</div>
-          <div className="hub-brand-text">
-            {t(lang, "appTitle")}
-            <small>{__APP_VERSION__}</small>
-          </div>
-        </div>
-
-        <nav className="hub-nav">
+    <UygulamaKabugu
+      kip="tam"
+      uygulama={t(lang, "appTitle")}
+      simge={logo}
+      baslikSag={
+        yeniSurum ? (
+          <Dugme gorunum="birincil" onClick={() => setTab("settings")}>
+            {t(lang, "updateBanner").replace("{v}", yeniSurum)}
+          </Dugme>
+        ) : undefined
+      }
+      arac={<SimgeDugmesi simge={RefreshCw} etiket={t(lang, "refresh")} onClick={yenile} />}
+      yan={
+        <nav className="yan-menu">
           {navItems.map((n) => (
             <button
               key={n.id}
@@ -181,59 +186,24 @@ export const App: React.FC = () => {
               className={`nav-item ${tab === n.id ? "active" : ""}`}
               onClick={() => setTab(n.id)}
             >
-              <span className="nav-item-left">
-                {n.icon}
-                <span>{n.label}</span>
-              </span>
+              {n.icon}
+              <span>{n.label}</span>
             </button>
           ))}
         </nav>
-
-        <button type="button" className={`nav-item ${tab === "settings" ? "active" : ""}`} onClick={() => setTab("settings")}>
-          <span className="nav-item-left">
-            <Settings size={ICON} strokeWidth={ICON_CIZGI} />
-            <span>{t(lang, "navSettings")}</span>
-          </span>
-        </button>
-        <div className="hub-foot">tarus.tr</div>
-      </aside>
-
-      <main className="hub-main">
-        {tab === "settings" ? ayarlar : (
-          <>
-        <header className="hub-topbar">
-          <span className="muted">{t(lang, "appSubtitle")}</span>
-          {yeniSurum && (
-            <button type="button" className="tarus-button tarus-button-primary is-kucuk" onClick={() => setTab("settings")}>
-              {t(lang, "updateBanner").replace("{v}", yeniSurum)}
-            </button>
-          )}
-          <div className="hub-topbar-actions">
-            <button
-              type="button"
-              className="tarus-button tarus-button-secondary is-kucuk"
-              onClick={() => void getAudioState().then(setAudio)}
-            >
-              <RefreshCw size={ICON} strokeWidth={ICON_CIZGI} />
-              <span>{t(lang, "refresh")}</span>
-            </button>
-          </div>
-        </header>
-
-        <div className="hub-content">
-          {tab === "mixer" && (
-            <MixerPanel
-              lang={lang}
-              audio={audio!}
-              onAudioChange={setAudio}
-              onRefresh={() => void getAudioState().then(setAudio)}
-            />
-          )}
-          {tab === "eq" && <EqPanel lang={lang} audio={audio!} onAudioChange={setAudio} />}
-        </div>
-          </>
-        )}
-      </main>
-    </div>
+      }
+      durum={
+        <>
+          <span>{__APP_VERSION__}</span>
+          <a className="durum-baglanti" href="https://tarus.tr" onClick={(e) => { e.preventDefault(); void openExternal("https://tarus.tr"); }}>
+            tarus.tr
+          </a>
+        </>
+      }
+    >
+      {tab === "mixer" && <MixerPanel lang={lang} audio={audio} onAudioChange={setAudio} onRefresh={yenile} />}
+      {tab === "eq" && <EqPanel lang={lang} audio={audio} onAudioChange={setAudio} />}
+      {tab === "settings" && ayarlar}
+    </UygulamaKabugu>
   );
 };
