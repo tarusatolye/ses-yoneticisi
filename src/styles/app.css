@@ -67,19 +67,25 @@ p { margin: 0; }
 /* EQ profil düğmeleri: seçili olan vurgu tonu + metin rengi (birincil düğme metni parlak vurguda okunmaz) */
 .profil-btn.is-aktif { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
 
-/* ---- Açılır pencere ---- */
+/* ---- Açılır pencere (Monitör popup'ıyla aynı desen: kart + «Modlar» ızgarası) ---- */
 .ses-kabuk-kok { width: var(--ses-popup-genislik); max-height: var(--ses-popup-azami); overflow-y: auto; }
 .pop-card {
   background: var(--yuzey-kart); border: var(--ses-cizgi) solid var(--bdr-2); border-radius: var(--r-md);
   padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-3);
 }
-.pop-row { display: flex; flex-direction: column; gap: var(--sp-1); }
+.pop-row { display: flex; flex-direction: column; gap: var(--sp-2); }
 .pop-row-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .pop-title {
   display: inline-flex; align-items: center; gap: var(--sp-1); min-width: 0; color: var(--text);
   font-size: var(--fs-md); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .pop-title.is-ince { font-weight: 400; }
-.pop-value { color: var(--muted); font-size: var(--fs-sm); flex-shrink: 0; }
-.pop-baslik { font-size: var(--fs-sm); color: var(--muted); }
-.pop-profiller { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.pop-value { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--fs-sm); min-width: var(--sp-8); text-align: right; flex-shrink: 0; }
+/* Bölüm başlığı + 2 sütunlu eşit düğme ızgarası (Monitör «Modlar» ile birebir) */
+.pop-modes { display: flex; flex-direction: column; gap: var(--sp-2); }
+.pop-modes-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: var(--fs-xs); color: var(--muted); font-weight: 600;
+}
+.pop-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+.pop-mode-grid .is-aktif { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }

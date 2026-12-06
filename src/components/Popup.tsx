@@ -87,7 +87,7 @@ export const Popup: React.FC<Props> = ({ settings, audio, onAudioChange, yeniSur
         </div>
 
         <div className="pop-card">
-          <strong className="pop-baslik">{t(lang, "appMixer")}</strong>
+          <div className="pop-modes-head"><span>{t(lang, "appMixer")}</span></div>
           {audio.sessions.length === 0 ? (
             <BosDurum kompakt simge={Speaker} baslik={t(lang, "noSessionsTitle")} aciklama={t(lang, "noSessions")} />
           ) : (
@@ -101,13 +101,18 @@ export const Popup: React.FC<Props> = ({ settings, audio, onAudioChange, yeniSur
         </div>
 
         {audio.eqProfiles.length > 0 && (
-          <div className="pop-card">
-            <strong className="pop-baslik">{t(lang, "equalizer")}</strong>
-            <div className="pop-profiller">
+          <div className="pop-modes">
+            <div className="pop-modes-head"><span>{t(lang, "equalizer")}</span></div>
+            <div className="pop-mode-grid">
               {audio.eqProfiles.map((p) => (
-                <Dugme key={p.id} className={`profil-btn ${p.id === audio.activeEqProfileId ? "is-aktif" : ""}`} onClick={() => profilSec(p)}>
+                <button
+                  key={p.id} type="button"
+                  className={`tarus-button tarus-button-secondary${p.id === audio.activeEqProfileId ? " is-aktif" : ""}`}
+                  aria-pressed={p.id === audio.activeEqProfileId}
+                  onClick={() => profilSec(p)}
+                >
                   {p.name}
-                </Dugme>
+                </button>
               ))}
             </div>
           </div>
