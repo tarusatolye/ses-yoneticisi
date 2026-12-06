@@ -1,6 +1,6 @@
 [package]
 name = "ses-yoneticisi"
-version = "0.1.0"
+version = "0.1.1"
 description = "Ses Yöneticisi - Sistem ve uygulama ses mikseri, çıkış seçimi ve 10-bant ekolayzır"
 authors = ["Tarus <yazilim@tarus.tr>"]
 edition = "2021"
