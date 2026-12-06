@@ -136,6 +136,14 @@ fn osascript(script: &str) -> String {
         .unwrap_or_default()
 }
 
+/// Tek osascript çağrısıyla ana seviye + sessiz: «output volume:50, input volume:…, output muted:false».
+pub fn get_master() -> Option<(i32, bool)> {
+    let t = osascript("get volume settings");
+    let v = t.split("output volume:").nth(1)?.split(',').next()?.trim().parse::<i32>().ok()?;
+    let m = t.split("output muted:").nth(1)?.trim_start().starts_with("true");
+    Some((v.clamp(0, 100), m))
+}
+
 pub fn get_state(active_eq_profile_id: &str, eq_profiles: &[EqProfile]) -> AudioState {
     let master_volume = osascript("output volume of (get volume settings)")
         .parse::<i32>()

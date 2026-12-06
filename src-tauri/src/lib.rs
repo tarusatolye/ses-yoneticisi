@@ -1,5 +1,6 @@
 mod audio;
 mod state;
+mod tray_icon;
 #[cfg(target_os = "windows")]
 mod tray_scroll;
 
@@ -259,45 +260,7 @@ pub fn run() {
             let quit_item = MenuItem::with_id(app, "quit", quit_l, true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open_item, &quit_item])?;
 
-            let tray_bytes: &[u8] = {
-                #[cfg(target_os = "windows")]
-                {
-                    let light_taskbar = {
-                        use windows::Win32::System::Registry::{
-                            RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD,
-                        };
-                        let sub: Vec<u16> =
-                            "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\0"
-                                .encode_utf16()
-                                .collect();
-                        let val_name: Vec<u16> =
-                            "SystemUsesLightTheme\0".encode_utf16().collect();
-                        let mut data: u32 = 0;
-                        let mut cb: u32 = std::mem::size_of::<u32>() as u32;
-                        let ok = unsafe {
-                            RegGetValueW(
-                                HKEY_CURRENT_USER,
-                                windows::core::PCWSTR(sub.as_ptr()),
-                                windows::core::PCWSTR(val_name.as_ptr()),
-                                RRF_RT_REG_DWORD,
-                                None,
-                                Some(&mut data as *mut u32 as *mut std::ffi::c_void),
-                                Some(&mut cb),
-                            )
-                        };
-                        ok.is_ok() && data == 1
-                    };
-                    if light_taskbar {
-                        include_bytes!("../icons/tray-dark.png")
-                    } else {
-                        include_bytes!("../icons/tray-white.png")
-                    }
-                }
-                #[cfg(not(target_os = "windows"))]
-                {
-                    include_bytes!("../icons/tray-template.png")
-                }
-            };
+            let (tray_bytes, ilk_seviye) = tray_icon::baslangic_ikonu();
 
             let mut tray_builder = TrayIconBuilder::with_id("main")
                 .menu(&menu)
@@ -345,6 +308,7 @@ pub fn run() {
 
             #[cfg(target_os = "windows")]
             tray_scroll::baslat(_tray);
+            tray_icon::baslat(app.handle().clone(), ilk_seviye);
 
             Ok(())
         })

@@ -76,6 +76,20 @@ pub fn get_state(active_eq_profile_id: &str, eq_profiles: &[EqProfile]) -> Audio
     }
 }
 
+/// Ana çıkış seviyesi ve sessiz durumu (hafif; tepsi simgesi yoklaması için). Oturum/cihaz listelemez.
+pub fn get_master() -> Option<(i32, bool)> {
+    #[cfg(target_os = "windows")]
+    {
+        return windows::get_master().ok();
+    }
+    #[cfg(target_os = "macos")]
+    {
+        return macos::get_master();
+    }
+    #[allow(unreachable_code)]
+    None
+}
+
 pub fn set_master_volume(volume: i32, muted: bool) -> Result<(), String> {
     let v = volume.clamp(0, 100);
     #[cfg(target_os = "windows")]
