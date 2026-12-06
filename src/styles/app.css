@@ -60,20 +60,6 @@ p { margin: 0; }
 .tarus-icon-button:hover { background: var(--ovl-3); color: var(--text); }
 .tarus-badge { flex-shrink: 0; }
 
-/* ---- Yan menü (kit yan panel yuvası) ---- */
-.yan-menu { display: flex; flex-direction: column; gap: var(--sp-1); }
-.nav-item {
-  display: flex; align-items: center; justify-content: flex-start; gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); border: 1px solid transparent;
-  background: transparent; color: var(--muted); cursor: pointer; font-size: var(--fs-md); font-weight: 500; text-align: left;
-  transition: background var(--t-fast), color var(--t-fast);
-}
-.nav-item:hover { background: var(--ovl-3); color: var(--text); }
-.nav-item.active {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  border-color: var(--bdr-2); color: var(--text);
-}
-
 /* ---- Mikser ---- */
 .device-btn {
   display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);

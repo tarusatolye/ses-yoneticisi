@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import logoUrl from "./assets/ses-yoneticisi.svg";
-import { RefreshCw, Settings, Sliders, Volume2 } from "lucide-react";
+import { RefreshCw, Sliders, Volume2 } from "lucide-react";
 import { getAudioState, getConfigPath, getSettings, isTauriRuntime, openExternal, updateSettings } from "./api/tauri";
-import { AyarlarSayfasi, GenelBolumu, GuncellemeKarti, HakkindaBolumu, type UcuncuTaraf, TemaBolumu, AyarSatiri, Anahtar, Dugme, SimgeDugmesi, UygulamaKabugu } from "./components/ayarlar";
+import { AyarlarSayfasi, GenelBolumu, GuncellemeKarti, HakkindaSayfasi, type UcuncuTaraf, YanMenu, type YanOge, YAN_AYARLAR, YAN_HAKKINDA, TemaBolumu, AyarSatiri, Anahtar, Dugme, SimgeDugmesi, UygulamaKabugu } from "./components/ayarlar";
 import { EqPanel } from "./components/EqPanel";
 import { MixerPanel } from "./components/MixerPanel";
 import { t } from "./i18n";
@@ -10,10 +10,8 @@ import { applyTheme, normalizeThemeId } from "./theme";
 import { checkForUpdate, downloadAndInstall, gunGectiMi, restart, type UpdateState } from "./updater";
 import type { AudioState, SesSettings } from "./types/ses";
 
-const ICON = 16;
-const ICON_CIZGI = 2;
 
-type TabId = "mixer" | "eq" | "settings";
+type TabId = "mixer" | "eq" | typeof YAN_AYARLAR | typeof YAN_HAKKINDA;
 
 const REPO_URL = "https://github.com/tarusatolye/ses-yoneticisi";
 const TERMS_URL = `${REPO_URL}/blob/main/KULLANIM-SOZLESMESI.md`;
@@ -109,9 +107,6 @@ export const App: React.FC = () => {
   const ayarlar = (
     <AyarlarSayfasi
       dil={lang}
-      uygulama={t(lang, "appTitle")}
-      simge={logo}
-      surum={__APP_VERSION__}
       tema={<TemaBolumu dil={lang} tema={normalizeThemeId(settings.theme)} onDegis={(th) => save({ ...settings, theme: th })} />}
       genel={
         <GenelBolumu
@@ -131,36 +126,36 @@ export const App: React.FC = () => {
           }
         />
       }
-      hakkinda={
-        <HakkindaBolumu
-          dil={lang}
-          uygulama={t(lang, "appTitle")}
-          simge={logo}
-          surum={__APP_VERSION__}
-          aciklama={t(lang, "aboutDesc")}
-          depoUrl={REPO_URL}
-          sozlesmeUrl={TERMS_URL}
-          onBaglanti={(u) => void openExternal(u)}
-          ucuncuTaraf={UCUNCU_TARAF}
-          guncelleme={
-            <GuncellemeKarti
-              dil={lang}
-              durum={durum}
-              otomatik={settings.autoUpdateCheck}
-              onOtomatik={(v) => save({ ...settings, autoUpdateCheck: v })}
-              onDenetle={() => void denetle()}
-              onYenidenBaslat={() => void restart()}
-            />
-          }
-        />
-      }
     />
   );
 
-  const navItems: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
-    { id: "mixer", label: t(lang, "navMixer"), icon: <Volume2 size={ICON} strokeWidth={ICON_CIZGI} /> },
-    { id: "eq", label: t(lang, "navEq"), icon: <Sliders size={ICON} strokeWidth={ICON_CIZGI} /> },
-    { id: "settings", label: t(lang, "navSettings"), icon: <Settings size={ICON} strokeWidth={ICON_CIZGI} /> }
+  const hakkinda = (
+      <HakkindaSayfasi
+        dil={lang}
+        uygulama={t(lang, "appTitle")}
+        simge={logo}
+        surum={__APP_VERSION__}
+        aciklama={t(lang, "aboutDesc")}
+        depoUrl={REPO_URL}
+        sozlesmeUrl={TERMS_URL}
+        onBaglanti={(u) => void openExternal(u)}
+        ucuncuTaraf={UCUNCU_TARAF}
+        guncelleme={
+          <GuncellemeKarti
+            dil={lang}
+            durum={durum}
+            otomatik={settings.autoUpdateCheck}
+            onOtomatik={(v) => save({ ...settings, autoUpdateCheck: v })}
+            onDenetle={() => void denetle()}
+            onYenidenBaslat={() => void restart()}
+          />
+        }
+      />
+  );
+
+  const ogeler: YanOge[] = [
+    { id: "mixer", ad: t(lang, "navMixer"), simge: Volume2 },
+    { id: "eq", ad: t(lang, "navEq"), simge: Sliders }
   ];
   const yenile = () => void getAudioState().then(setAudio);
 
@@ -171,27 +166,13 @@ export const App: React.FC = () => {
       simge={logo}
       baslikSag={
         yeniSurum ? (
-          <Dugme gorunum="birincil" onClick={() => setTab("settings")}>
+          <Dugme gorunum="birincil" onClick={() => setTab(YAN_HAKKINDA)}>
             {t(lang, "updateBanner").replace("{v}", yeniSurum)}
           </Dugme>
         ) : undefined
       }
       arac={<SimgeDugmesi simge={RefreshCw} etiket={t(lang, "refresh")} onClick={yenile} />}
-      yan={
-        <nav className="yan-menu">
-          {navItems.map((n) => (
-            <button
-              key={n.id}
-              type="button"
-              className={`nav-item ${tab === n.id ? "active" : ""}`}
-              onClick={() => setTab(n.id)}
-            >
-              {n.icon}
-              <span>{n.label}</span>
-            </button>
-          ))}
-        </nav>
-      }
+      yan={<YanMenu dil={lang} ogeler={ogeler} aktif={tab} onSec={(id) => setTab(id as TabId)} />}
       durum={
         <>
           <span>{__APP_VERSION__}</span>
@@ -203,7 +184,8 @@ export const App: React.FC = () => {
     >
       {tab === "mixer" && <MixerPanel lang={lang} audio={audio} onAudioChange={setAudio} onRefresh={yenile} />}
       {tab === "eq" && <EqPanel lang={lang} audio={audio} onAudioChange={setAudio} />}
-      {tab === "settings" && ayarlar}
+      {tab === YAN_AYARLAR && ayarlar}
+      {tab === YAN_HAKKINDA && hakkinda}
     </UygulamaKabugu>
   );
 };
