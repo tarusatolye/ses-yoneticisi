@@ -23,7 +23,8 @@
         "alwaysOnTop": true,
         "skipTaskbar": true,
         "visible": false,
-        "shadow": true
+        "shadow": true,
+        "windowEffects": { "effects": ["popover", "mica"], "state": "active", "radius": 10 }
       },
       {
         "label": "pencere",
