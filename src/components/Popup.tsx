@@ -3,10 +3,8 @@ import logoUrl from "../assets/ses-yoneticisi.svg";
 import { Mic, MicOff, Settings, Speaker, Volume2, VolumeX, type LucideIcon } from "lucide-react";
 import { openSettings, resizePopup, saveEqProfile, setInputVolume, setMasterVolume, setSessionVolume } from "../api/tauri";
 import { t } from "../i18n";
-import { AyarBolumu, BosDurum, Dugme, SecimIzgarasi, SimgeDugmesi, UygulamaKabugu } from "./ayarlar";
+import { AyarBolumu, BosDurum, Dugme, Kaydirici, SecimIzgarasi, SimgeDugmesi, UygulamaKabugu } from "./ayarlar";
 import type { AudioAppSession, AudioState, EqProfile, SesSettings } from "../types/ses";
-
-const dolu = (v: number) => ({ "--kaydirici-dolu": `${v}%` }) as React.CSSProperties;
 
 interface Props {
   settings: SesSettings;
@@ -34,8 +32,8 @@ export const Popup: React.FC<Props> = ({ settings, audio, onAudioChange, yeniSur
   }, []);
 
   const surukle = {
-    onPointerDown: () => { surukleme.current = true; },
-    onPointerUp: () => { surukleme.current = false; }
+    onBasla: () => { surukleme.current = true; },
+    onBitir: () => { surukleme.current = false; }
   };
 
   const master = (volume: number, muted: boolean) => {
@@ -69,9 +67,9 @@ export const Popup: React.FC<Props> = ({ settings, audio, onAudioChange, yeniSur
         </span>
         <span className="pop-value tarus-tabular">{sessiz ? t(lang, "muted") : `${deger}%`}</span>
       </div>
-      <input
-        type="range" min={0} max={100} value={deger} className="tarus-kaydirici" style={dolu(deger)}
-        aria-label={ad} onChange={(e) => onDeger(Number(e.target.value))} {...surukle}
+      <Kaydirici
+        min={0} max={100} deger={deger} etiket={ad}
+        onDegis={onDeger} {...surukle}
       />
     </div>
   );

@@ -2,7 +2,7 @@ import React from "react";
 import { RotateCcw, Sliders } from "lucide-react";
 import { saveEqProfile } from "../api/tauri";
 import { t } from "../i18n";
-import { AyarBolumu, Dugme, SecimIzgarasi } from "./ayarlar";
+import { AyarBolumu, Dugme, Kaydirici, SecimIzgarasi } from "./ayarlar";
 import type { AudioState, EqProfile, LanguageId } from "../types/ses";
 
 const EQ_LABELS = ["31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
@@ -75,13 +75,13 @@ export const EqPanel: React.FC<Props> = ({ lang, audio, onAudioChange }) => {
           {activeProfile.bands.map((db, idx) => (
             <div key={EQ_LABELS[idx]} className="eq-band">
               <span className="tarus-tabular muted">{db > 0 ? `+${db}` : db}</span>
-              <input
-                type="range"
+              <Kaydirici
                 min={-12}
                 max={12}
-                value={db}
+                deger={db}
+                etiket={`${EQ_LABELS[idx]} Hz`}
                 className="eq-slider"
-                onChange={(e) => handleEqBand(idx, Number(e.target.value))}
+                onDegis={(v) => handleEqBand(idx, v)}
               />
               <span className="tarus-tabular muted">{EQ_LABELS[idx]}</span>
             </div>
