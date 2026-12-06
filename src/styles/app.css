@@ -69,8 +69,6 @@ p { margin: 0; }
 }
 
 
-.durum-baglanti { color: var(--accent-lt); cursor: pointer; text-decoration: none; }
-.durum-baglanti:hover { text-decoration: underline; }
 
 /* Seçili cihaz etiketi: renk tonu üzerinde okunurluk için opak kart zemini */
 .device-btn.active .tarus-badge { background: var(--card); }
