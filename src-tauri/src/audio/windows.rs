@@ -483,3 +483,89 @@ pub fn apply_eq_bands(bands: &[i32]) -> Result<bool, String> {
     }
     Ok(true)
 }
+
+// ---- Olay tabanlı izleme: ana seviye/sessiz (IAudioEndpointVolume bildirimi) + varsayılan cihaz değişimi ----
+use std::sync::mpsc::{channel, Sender};
+use std::sync::Arc;
+use windows::core::implement;
+use windows::Win32::Media::Audio::Endpoints::{IAudioEndpointVolumeCallback, IAudioEndpointVolumeCallback_Impl};
+use windows::Win32::Media::Audio::{
+    EDataFlow, ERole, IMMNotificationClient, IMMNotificationClient_Impl, AUDIO_VOLUME_NOTIFICATION_DATA, DEVICE_STATE,
+};
+use windows::Win32::UI::Shell::PropertiesSystem::PROPERTYKEY;
+
+type Geri = Arc<dyn Fn(i32, bool) + Send + Sync>;
+
+#[implement(IAudioEndpointVolumeCallback)]
+struct SesBildirimi {
+    f: Geri,
+}
+
+impl IAudioEndpointVolumeCallback_Impl for SesBildirimi_Impl {
+    fn OnNotify(&self, pnotify: *mut AUDIO_VOLUME_NOTIFICATION_DATA) -> windows::core::Result<()> {
+        if let Some(n) = unsafe { pnotify.as_ref() } {
+            (self.f)(((n.fMasterVolume * 100.0).round() as i32).clamp(0, 100), n.bMuted.as_bool());
+        }
+        Ok(())
+    }
+}
+
+#[implement(IMMNotificationClient)]
+struct CihazBildirimi {
+    tx: Sender<()>,
+}
+
+impl IMMNotificationClient_Impl for CihazBildirimi_Impl {
+    fn OnDeviceStateChanged(&self, _id: &PCWSTR, _state: DEVICE_STATE) -> windows::core::Result<()> {
+        Ok(())
+    }
+    fn OnDeviceAdded(&self, _id: &PCWSTR) -> windows::core::Result<()> {
+        Ok(())
+    }
+    fn OnDeviceRemoved(&self, _id: &PCWSTR) -> windows::core::Result<()> {
+        Ok(())
+    }
+    fn OnDefaultDeviceChanged(&self, flow: EDataFlow, role: ERole, _id: &PCWSTR) -> windows::core::Result<()> {
+        if flow == eRender && role == eConsole {
+            let _ = self.tx.send(());
+        }
+        Ok(())
+    }
+    fn OnPropertyValueChanged(&self, _id: &PCWSTR, _key: &PROPERTYKEY) -> windows::core::Result<()> {
+        Ok(())
+    }
+}
+
+/// Seviye/sessiz/varsayılan cihaz değişiminde `f(seviye, sessiz)` çağrılır (ilk çağrı hemen). Yoklama yok.
+pub fn izle(f: impl Fn(i32, bool) + Send + Sync + 'static) {
+    let f: Geri = Arc::new(f);
+    std::thread::spawn(move || unsafe {
+        let _ = CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED);
+        let Ok(enumr) = CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL) else { return };
+        let (tx, rx) = channel::<()>();
+        let cihaz_cb: IMMNotificationClient = CihazBildirimi { tx }.into();
+        let _ = enumr.RegisterEndpointNotificationCallback(&cihaz_cb);
+        let ses_cb: IAudioEndpointVolumeCallback = SesBildirimi { f: f.clone() }.into();
+        let mut bagli: Option<IAudioEndpointVolume> = None;
+        loop {
+            // (Yeniden) bağlan: eski uç noktadan ayrıl, yeni varsayılana kayıt ol, mevcut değeri bildir
+            if let Some(old) = bagli.take() {
+                let _ = old.UnregisterControlChangeNotify(&ses_cb);
+            }
+            if let Ok(dev) = enumr.GetDefaultAudioEndpoint(eRender, eConsole) {
+                if let Ok(ep) = dev.Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None) {
+                    if ep.RegisterControlChangeNotify(&ses_cb).is_ok() {
+                        if let (Ok(v), Ok(m)) = (ep.GetMasterVolumeLevelScalar(), ep.GetMute()) {
+                            f(((v * 100.0).round() as i32).clamp(0, 100), m.as_bool());
+                        }
+                        bagli = Some(ep);
+                    }
+                }
+            }
+            if rx.recv().is_err() {
+                break;
+            }
+            while rx.try_recv().is_ok() {}
+        }
+    });
+}

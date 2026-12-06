@@ -1,9 +1,15 @@
 //! Tepsi simgesi ses seviyesine göre dört durumdan birini gösterir: sessiz, düşük (0–33), orta (34–66),
-//! yüksek (67–100). Yalnız simge değişir (yüzde metni/ipucu sayısı yok). Seviye kısa aralıklı yoklanır
-//! (kaydırma, popup, klavye/sistem sesi hepsini yakalar); `set_icon` yalnız durum değişince çağrılır.
+//! yüksek (67–100). Yalnız simge değişir (yüzde metni/ipucu sayısı yok).
+//!
+//! Güncelleme OLAY tabanlıdır: macOS'ta CoreAudio özellik dinleyicileri, Windows'ta IAudioEndpointVolume
+//! bildirimleri (`audio::izle_master`); tepsi kaydırması ve popup de değişimi doğrudan `guncelle`'ye bildirir.
+//! PNG'ler açılışta bir kez çözülür (önbellek); `set_icon` yalnız seviye (ya da Windows görev çubuğu teması)
+//! değişince, ana iş parçacığında çağrılır. `SES_TRAY_LOG=1` ile her güncellemenin zaman damgası stderr'e yazılır.
 
 use std::sync::atomic::{AtomicU8, Ordering};
-use std::time::Duration;
+use std::sync::OnceLock;
+use std::time::Instant;
+use tauri::image::Image;
 use tauri::AppHandle;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -77,47 +83,94 @@ pub fn ikon_baytlari(s: Seviye, acik_cubuk: bool) -> &'static [u8] {
     }
 }
 
-pub fn simdiki_seviye() -> Seviye {
-    audio_seviye().unwrap_or(Seviye::Yuksek)
+/// Çözülmüş RGBA önbelleği: [seviye][açık_çubuk] (macOS'ta ikinci boyut aynı template).
+struct Hazir {
+    rgba: Vec<u8>,
+    w: u32,
+    h: u32,
+}
+static ONBELLEK: OnceLock<Vec<Hazir>> = OnceLock::new();
+static APP: OnceLock<AppHandle> = OnceLock::new();
+static SON: AtomicU8 = AtomicU8::new(255); // seviye*2 + açık_çubuk; 255 = henüz yok
+static T0: OnceLock<Instant> = OnceLock::new();
+
+fn onbellek() -> &'static Vec<Hazir> {
+    ONBELLEK.get_or_init(|| {
+        let mut v = Vec::new();
+        for s in [Seviye::Sessiz, Seviye::Dusuk, Seviye::Orta, Seviye::Yuksek] {
+            for acik in [false, true] {
+                let img = Image::from_bytes(ikon_baytlari(s, acik)).expect("tepsi simgesi çözülemedi");
+                v.push(Hazir { rgba: img.rgba().to_vec(), w: img.width(), h: img.height() });
+            }
+        }
+        v
+    })
+}
+
+fn hazir(s: Seviye, acik: bool) -> Image<'static> {
+    let h = &onbellek()[s as usize * 2 + acik as usize];
+    Image::new_owned(h.rgba.clone(), h.w, h.h)
+}
+
+fn log(ne: &str, s: Seviye) {
+    if std::env::var_os("SES_TRAY_LOG").is_some() {
+        let t = T0.get_or_init(Instant::now).elapsed().as_micros();
+        eprintln!("[tray {:>10} us] {} -> {}", t, ne, s as u8);
+    }
+}
+
+/// Başlangıç simgesi ve seviyesi (tepsi kurulurken).
+pub fn baslangic_ikonu() -> (Image<'static>, Seviye) {
+    let s = audio_seviye().unwrap_or(Seviye::Yuksek);
+    (hazir(s, gorev_cubugu_acik()), s)
 }
 
 fn audio_seviye() -> Option<Seviye> {
     crate::audio::get_master().map(|(v, m)| seviye(v, m))
 }
 
-/// Başlangıç simgesi baytları (tepsi kurulurken).
-pub fn baslangic_ikonu() -> (&'static [u8], Seviye) {
-    let s = simdiki_seviye();
-    (ikon_baytlari(s, gorev_cubugu_acik()), s)
+fn uygula(app: &AppHandle, s: Seviye, acik: bool) {
+    let a2 = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let Some(tray) = a2.tray_by_id("main") else { return };
+        let img = hazir(s, acik);
+        #[cfg(target_os = "macos")]
+        let _ = tray.set_icon_templated(Some(img));
+        #[cfg(not(target_os = "macos"))]
+        let _ = tray.set_icon(Some(img));
+        log("set_icon", s);
+    });
 }
 
-/// Arka plan yoklaması: seviye (ya da Windows görev çubuğu teması) değişince simgeyi ana iş parçacığında günceller.
+/// Seviye/sessiz bilgisi geldi: seviye değiştiyse simgeyi hemen günceller (her iş parçacığından çağrılabilir).
+pub fn guncelle(v: i32, muted: bool) {
+    let Some(app) = APP.get() else { return };
+    let s = seviye(v, muted);
+    let acik = gorev_cubugu_acik();
+    let anahtar = s as u8 * 2 + acik as u8;
+    log("olay", s);
+    if SON.swap(anahtar, Ordering::Relaxed) != anahtar {
+        uygula(app, s, acik);
+    }
+}
+
+/// Olay dinleyicilerini kurar. `ilk`: tepsi kurulurken gösterilen simgenin seviyesi.
 pub fn baslat(app: AppHandle, ilk: Seviye) {
-    // 255 = hiç ayarlanmadı; anahtar = seviye*2 + açık_çubuk
-    static SON: AtomicU8 = AtomicU8::new(255);
+    let _ = APP.set(app);
     SON.store(ilk as u8 * 2 + gorev_cubugu_acik() as u8, Ordering::Relaxed);
-    let aralik = if cfg!(target_os = "windows") { Duration::from_millis(400) } else { Duration::from_millis(1500) };
-    std::thread::spawn(move || loop {
-        std::thread::sleep(aralik);
-        let Some(s) = audio_seviye() else { continue };
+    crate::audio::izle_master(guncelle);
+    // Windows: görev çubuğu açık/koyu teması değişimi için ucuz yoklama (ses OLAYDAN gelir, burada okunmaz)
+    #[cfg(target_os = "windows")]
+    std::thread::spawn(|| loop {
+        std::thread::sleep(std::time::Duration::from_secs(2));
         let acik = gorev_cubugu_acik();
-        let anahtar = s as u8 * 2 + acik as u8;
-        if SON.swap(anahtar, Ordering::Relaxed) == anahtar {
-            continue;
-        }
-        let a2 = app.clone();
-        let _ = app.run_on_main_thread(move || {
-            let Some(tray) = a2.tray_by_id("main") else { return };
-            if let Ok(img) = tauri::image::Image::from_bytes(ikon_baytlari(s, acik)) {
-                #[cfg(target_os = "macos")]
-                {
-                    let _ = tray.set_icon_templated(Some(img));
-                }
-                #[cfg(not(target_os = "macos"))]
-                {
-                    let _ = tray.set_icon(Some(img));
-                }
+        let eski = SON.load(Ordering::Relaxed);
+        if eski != 255 && (eski % 2 == 1) != acik {
+            if let (Some(app), s) = (APP.get(), eski / 2) {
+                let sev = match s { 0 => Seviye::Sessiz, 1 => Seviye::Dusuk, 2 => Seviye::Orta, _ => Seviye::Yuksek };
+                SON.store(s * 2 + acik as u8, Ordering::Relaxed);
+                uygula(app, sev, acik);
             }
-        });
+        }
     });
 }

@@ -29,6 +29,18 @@ extern "C" {
         size: *mut u32,
         data: *mut c_void,
     ) -> i32;
+    fn AudioObjectAddPropertyListener(
+        id: u32,
+        addr: *const PropertyAddress,
+        proc_: extern "C" fn(u32, u32, *const PropertyAddress, *mut c_void) -> i32,
+        client: *mut c_void,
+    ) -> i32;
+    fn AudioObjectRemovePropertyListener(
+        id: u32,
+        addr: *const PropertyAddress,
+        proc_: extern "C" fn(u32, u32, *const PropertyAddress, *mut c_void) -> i32,
+        client: *mut c_void,
+    ) -> i32;
     fn AudioObjectSetPropertyData(
         id: u32,
         addr: *const PropertyAddress,
@@ -136,12 +148,106 @@ fn osascript(script: &str) -> String {
         .unwrap_or_default()
 }
 
-/// Tek osascript çağrısıyla ana seviye + sessiz: «output volume:50, input volume:…, output muted:false».
+// ---- Ana çıkış seviyesi: CoreAudio'dan doğrudan (osascript süreci yok; birkaç mikrosaniye) ----
+const K_VIRTUAL_MAIN_VOLUME: u32 = 0x766D_7663; // 'vmvc' (sistem ses tuşlarının kullandığı sanal ana seviye)
+const K_MUTE: u32 = 0x6D75_7465; // 'mute'
+
+fn out_addr(selector: u32) -> PropertyAddress {
+    PropertyAddress { selector, scope: SCOPE_OUTPUT, element: 0 }
+}
+
+fn get_f32(dev: u32, a: &PropertyAddress) -> Option<f32> {
+    let mut v: f32 = 0.0;
+    let mut size = 4u32;
+    let st = unsafe { AudioObjectGetPropertyData(dev, a, 0, std::ptr::null(), &mut size, &mut v as *mut _ as *mut c_void) };
+    (st == 0).then_some(v)
+}
+
+fn get_u32(dev: u32, a: &PropertyAddress) -> Option<u32> {
+    let mut v: u32 = 0;
+    let mut size = 4u32;
+    let st = unsafe { AudioObjectGetPropertyData(dev, a, 0, std::ptr::null(), &mut size, &mut v as *mut _ as *mut c_void) };
+    (st == 0).then_some(v)
+}
+
+/// Varsayılan çıkış cihazının ana seviyesi ve sessiz durumu. Seviye yoksa (ör. HDMI) `None`.
 pub fn get_master() -> Option<(i32, bool)> {
-    let t = osascript("get volume settings");
-    let v = t.split("output volume:").nth(1)?.split(',').next()?.trim().parse::<i32>().ok()?;
-    let m = t.split("output muted:").nth(1)?.trim_start().starts_with("true");
-    Some((v.clamp(0, 100), m))
+    let dev = default_output();
+    if dev == 0 {
+        return None;
+    }
+    let v = get_f32(dev, &out_addr(K_VIRTUAL_MAIN_VOLUME))?;
+    let muted = get_u32(dev, &out_addr(K_MUTE)).map(|m| m != 0).unwrap_or(false);
+    Some((((v * 100.0).round() as i32).clamp(0, 100), muted))
+}
+
+/// Ana seviyeyi CoreAudio ile doğrudan yazar; desteklenmiyorsa Err (çağıran osascript'e düşer).
+pub fn set_master_fast(volume: i32, muted: bool) -> Result<(), String> {
+    let dev = default_output();
+    if dev == 0 {
+        return Err("çıkış cihazı yok".into());
+    }
+    let v: f32 = volume.clamp(0, 100) as f32 / 100.0;
+    let a = out_addr(K_VIRTUAL_MAIN_VOLUME);
+    let st = unsafe { AudioObjectSetPropertyData(dev, &a, 0, std::ptr::null(), 4, &v as *const _ as *const c_void) };
+    if st != 0 {
+        return Err(format!("CoreAudio {}", st));
+    }
+    let m: u32 = muted as u32;
+    let am = out_addr(K_MUTE);
+    unsafe { AudioObjectSetPropertyData(dev, &am, 0, std::ptr::null(), 4, &m as *const _ as *const c_void) };
+    Ok(())
+}
+
+// ---- Olay tabanlı izleme: seviye/sessiz/varsayılan cihaz değişince geri çağrı ----
+static WAKE: std::sync::OnceLock<std::sync::mpsc::SyncSender<()>> = std::sync::OnceLock::new();
+static BOUND: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+extern "C" fn dinleyici(_id: u32, _n: u32, _a: *const PropertyAddress, _c: *mut c_void) -> i32 {
+    // CoreAudio iş parçacığında yalnız uyandır; okuma/güncelleme işçide (kuyruk 1: art arda olaylar birleşir)
+    if let Some(tx) = WAKE.get() {
+        let _ = tx.try_send(());
+    }
+    0
+}
+
+fn bagla(dev: u32) {
+    let old = BOUND.swap(dev, Ordering::Relaxed);
+    for (id, sel) in [(old, K_VIRTUAL_MAIN_VOLUME), (old, K_MUTE)] {
+        if id != 0 {
+            unsafe { AudioObjectRemovePropertyListener(id, &out_addr(sel), dinleyici, std::ptr::null_mut()) };
+        }
+    }
+    if dev != 0 {
+        for sel in [K_VIRTUAL_MAIN_VOLUME, K_MUTE] {
+            unsafe { AudioObjectAddPropertyListener(dev, &out_addr(sel), dinleyici, std::ptr::null_mut()) };
+        }
+    }
+}
+
+/// Seviye/sessiz/varsayılan cihaz değişiminde `f(seviye, sessiz)` çağrılır (işçi iş parçacığı; ilk çağrı hemen).
+pub fn izle(f: impl Fn(i32, bool) + Send + 'static) {
+    let (tx, rx) = std::sync::mpsc::sync_channel::<()>(1);
+    if WAKE.set(tx).is_err() {
+        return;
+    }
+    let a = addr(K_DEFAULT_OUT, SCOPE_GLOBAL);
+    unsafe { AudioObjectAddPropertyListener(SYSTEM_OBJECT, &a, dinleyici, std::ptr::null_mut()) };
+    bagla(default_output());
+    std::thread::spawn(move || {
+        if let Some((v, m)) = get_master() {
+            f(v, m);
+        }
+        while rx.recv().is_ok() {
+            let dev = default_output();
+            if dev != BOUND.load(Ordering::Relaxed) {
+                bagla(dev); // varsayılan cihaz değişti: dinleyicileri yeni cihaza taşı
+            }
+            if let Some((v, m)) = get_master() {
+                f(v, m);
+            }
+        }
+    });
 }
 
 pub fn get_state(active_eq_profile_id: &str, eq_profiles: &[EqProfile]) -> AudioState {
@@ -204,6 +310,9 @@ pub fn get_state(active_eq_profile_id: &str, eq_profiles: &[EqProfile]) -> Audio
 }
 
 pub fn set_master_volume(volume: i32, muted: bool) -> Result<(), String> {
+    if set_master_fast(volume, muted).is_ok() {
+        return Ok(());
+    }
     let script = format!(
         "set volume output volume {} output muted {}",
         volume.clamp(0, 100),

@@ -55,7 +55,9 @@ pub fn baslat(tray: TrayIcon) {
             }
             if let Ok((v, muted)) = crate::audio::windows::get_master() {
                 let yeni = (v + toplam).clamp(0, 100);
-                let _ = crate::audio::windows::set_master_volume(yeni, if yeni > 0 { false } else { muted });
+                let sessiz = if yeni > 0 { false } else { muted };
+                let _ = crate::audio::windows::set_master_volume(yeni, sessiz);
+                crate::tray_icon::guncelle(yeni, sessiz); // simge aynı adımda güncellenir
             }
         }
     });

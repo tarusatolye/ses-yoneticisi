@@ -3,6 +3,8 @@ mod state;
 mod tray_icon;
 #[cfg(target_os = "windows")]
 mod tray_scroll;
+#[cfg(target_os = "macos")]
+mod tray_scroll_macos;
 
 use crate::audio::AudioState;
 use crate::state::{apply_windows_startup, config_path, load_config, save_config, SesConfig, SesSettings};
@@ -76,7 +78,9 @@ fn get_audio_state(state: State<AppState>) -> AudioState {
 
 #[tauri::command]
 fn set_master_volume(volume: i32, muted: bool) -> Result<(), String> {
-    audio::set_master_volume(volume, muted)
+    audio::set_master_volume(volume, muted)?;
+    tray_icon::guncelle(volume.clamp(0, 100), muted); // olay gelmeden simge hemen güncellenir
+    Ok(())
 }
 
 #[tauri::command]
@@ -260,23 +264,19 @@ pub fn run() {
             let quit_item = MenuItem::with_id(app, "quit", quit_l, true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open_item, &quit_item])?;
 
-            let (tray_bytes, ilk_seviye) = tray_icon::baslangic_ikonu();
+            let (ilk_ikon, ilk_seviye) = tray_icon::baslangic_ikonu();
 
             let mut tray_builder = TrayIconBuilder::with_id("main")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .tooltip("Ses Yöneticisi · Ses Mikseri & Ekolayzır");
-            if let Ok(img) = tauri::image::Image::from_bytes(tray_bytes) {
-                #[cfg(target_os = "macos")]
-                {
-                    tray_builder = tray_builder.icon_templated(img);
-                }
-                #[cfg(not(target_os = "macos"))]
-                {
-                    tray_builder = tray_builder.icon(img);
-                }
-            } else if let Some(icon) = app.default_window_icon() {
-                tray_builder = tray_builder.icon(icon.clone());
+            #[cfg(target_os = "macos")]
+            {
+                tray_builder = tray_builder.icon_templated(ilk_ikon);
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                tray_builder = tray_builder.icon(ilk_ikon);
             }
 
             let _tray = tray_builder
@@ -308,6 +308,8 @@ pub fn run() {
 
             #[cfg(target_os = "windows")]
             tray_scroll::baslat(_tray);
+            #[cfg(target_os = "macos")]
+            tray_scroll_macos::baslat(app.handle().clone());
             tray_icon::baslat(app.handle().clone(), ilk_seviye);
 
             Ok(())

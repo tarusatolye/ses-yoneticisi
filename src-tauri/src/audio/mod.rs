@@ -90,6 +90,17 @@ pub fn get_master() -> Option<(i32, bool)> {
     None
 }
 
+/// Ana seviye/sessiz/varsayılan cihaz değişince `f(seviye, sessiz)` çağrılır (olay tabanlı; yoklama yok).
+/// macOS: CoreAudio özellik dinleyicileri. Windows: IAudioEndpointVolume bildirimleri. Diğer: hiçbir şey.
+pub fn izle_master(f: impl Fn(i32, bool) + Send + Sync + 'static) {
+    #[cfg(target_os = "macos")]
+    macos::izle(f);
+    #[cfg(target_os = "windows")]
+    windows::izle(f);
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    let _ = f;
+}
+
 pub fn set_master_volume(volume: i32, muted: bool) -> Result<(), String> {
     let v = volume.clamp(0, 100);
     #[cfg(target_os = "windows")]
