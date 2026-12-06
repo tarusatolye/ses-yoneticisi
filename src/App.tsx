@@ -173,14 +173,8 @@ export const App: React.FC = () => {
       }
       arac={<SimgeDugmesi simge={RefreshCw} etiket={t(lang, "refresh")} onClick={yenile} />}
       yan={<YanMenu dil={lang} ogeler={ogeler} aktif={tab} onSec={(id) => setTab(id as TabId)} />}
-      durum={
-        <>
-          <span>{__APP_VERSION__}</span>
-          <a className="durum-baglanti" href="https://tarus.tr" onClick={(e) => { e.preventDefault(); void openExternal("https://tarus.tr"); }}>
-            tarus.tr
-          </a>
-        </>
-      }
+      surum={__APP_VERSION__}
+      onBaglanti={(u) => void openExternal(u)}
     >
       {tab === "mixer" && <MixerPanel lang={lang} audio={audio} onAudioChange={setAudio} onRefresh={yenile} />}
       {tab === "eq" && <EqPanel lang={lang} audio={audio} onAudioChange={setAudio} />}
