@@ -59,7 +59,7 @@ export const EqPanel: React.FC<Props> = ({ lang, audio, onAudioChange }) => {
             {audio.eqProfiles.map((p) => (
               <Dugme
                 key={p.id}
-                gorunum={p.id === activeProfile.id ? "birincil" : "ikincil"}
+                className={`profil-btn ${p.id === activeProfile.id ? "is-aktif" : ""}`}
                 onClick={() => handleSelectProfile(p)}
               >
                 {p.name}

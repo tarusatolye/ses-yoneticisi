@@ -10,6 +10,8 @@
    (`--kabuk-vurgu` :root'ta çözülür; `--accent`'i kendine bağlamak döngü olurdu, bu yüzden ara değişken.) */
 :root { --kabuk-vurgu: var(--uygulama-renk, var(--accent)); --kabuk-vurgu-acik: color-mix(in srgb, var(--kabuk-vurgu) 70%, white); }
 .tarus-kabuk, .tarus-ayar-sayfa, .tarus-ayar-alan { --accent: var(--kabuk-vurgu); --accent-lt: var(--kabuk-vurgu-acik); --action-primary: var(--kabuk-vurgu); }
+/* Açık temalarda (modern, sand, sage) «açık vurgu» beyaz zeminde okunmaz (amber ≈ 1,7:1); koyulaştırılır (WCAG AA, metin ≥ 4,5:1). */
+:is(.theme-modern, .theme-sand, .theme-sage) { --kabuk-vurgu-acik: color-mix(in srgb, var(--kabuk-vurgu) 55%, black); }
 
 /* Ölçü değişkenleri: Ayarlar sayfası, Hakkında sayfası (.tarus-ayar-alan) ve ana pencere kabuğu aynı ölçüyü kullanır. */
 .tarus-ayar-sayfa, .tarus-ayar-alan, .tarus-kabuk {
@@ -93,7 +95,7 @@
 .tarus-ayar-satir-denetim { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); flex-shrink: 0; min-width: 0; }
 .tarus-ayar-satir-deger { font-size: var(--fs-sm); color: var(--muted); text-align: right; overflow-wrap: anywhere; }
 .tarus-ayar-mono { font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace; }
-.tarus-ayar-baglanti { color: var(--accent); text-decoration: none; cursor: pointer; }
+.tarus-ayar-baglanti { color: var(--accent-lt, var(--accent)); text-decoration: none; cursor: pointer; }
 .tarus-ayar-baglanti:hover { text-decoration: underline; }
 
 /* ---- Düğme: tek boyut ---- */

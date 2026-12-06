@@ -71,3 +71,8 @@ p { margin: 0; }
 
 .durum-baglanti { color: var(--accent-lt); cursor: pointer; text-decoration: none; }
 .durum-baglanti:hover { text-decoration: underline; }
+
+/* Seçili cihaz etiketi: renk tonu üzerinde okunurluk için opak kart zemini */
+.device-btn.active .tarus-badge { background: var(--card); }
+/* EQ profil düğmeleri: seçili olan vurgu tonu + metin rengi (birincil düğme metni parlak vurguda okunmaz) */
+.profil-btn.is-aktif { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
