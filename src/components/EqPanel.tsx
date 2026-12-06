@@ -2,7 +2,7 @@ import React from "react";
 import { RotateCcw, Sliders } from "lucide-react";
 import { saveEqProfile } from "../api/tauri";
 import { t } from "../i18n";
-import { Dugme } from "./ayarlar";
+import { AyarBolumu, Dugme, SecimIzgarasi } from "./ayarlar";
 import type { AudioState, EqProfile, LanguageId } from "../types/ses";
 
 const EQ_LABELS = ["31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
@@ -40,39 +40,37 @@ export const EqPanel: React.FC<Props> = ({ lang, audio, onAudioChange }) => {
     void saveEqProfile(activeProfile.id, nextBands).then(onAudioChange);
   };
 
-  const handleSelectProfile = (p: EqProfile) => {
-    void saveEqProfile(p.id, p.bands).then(onAudioChange);
+  const handleSelectProfile = (id: string) => {
+    const p = audio.eqProfiles.find((x) => x.id === id);
+    if (p) void saveEqProfile(p.id, p.bands).then(onAudioChange);
   };
 
   return (
-    <div className="stack">
-      <div className="card stack">
-        <div className="row-between wrap">
-          <div className="inline-row">
-            <Sliders size={ICON} strokeWidth={ICON_CIZGI} className="eq-icon" />
-            <strong className="card-label">{t(lang, "equalizer")}</strong>
-            <span className={`tarus-badge ${audio.equalizerAvailable ? "is-success" : "is-neutral"}`}>
-              {audio.equalizerBackend === "ProfileOnly" ? t(lang, "eqProfileOnly") : audio.equalizerBackend}
-            </span>
-          </div>
-          <div className="inline-row wrap gap-1">
-            {audio.eqProfiles.map((p) => (
-              <Dugme
-                key={p.id}
-                className={`profil-btn ${p.id === activeProfile.id ? "is-aktif" : ""}`}
-                onClick={() => handleSelectProfile(p)}
-              >
-                {p.name}
-              </Dugme>
-            ))}
-            <Dugme simge={RotateCcw} onClick={() => void saveEqProfile(activeProfile.id, new Array(10).fill(0)).then(onAudioChange)}>{t(lang, "eqFlat")}</Dugme>
-          </div>
+    <AyarBolumu
+      baslik={
+        <span className="inline-row">
+          <Sliders size={ICON} strokeWidth={ICON_CIZGI} className="eq-icon" />
+          {t(lang, "equalizer")}
+          <span className={`tarus-badge ${audio.equalizerAvailable ? "is-success" : "is-neutral"}`}>
+            {audio.equalizerBackend === "ProfileOnly" ? t(lang, "eqProfileOnly") : audio.equalizerBackend}
+          </span>
+        </span>
+      }
+      aciklama={audio.equalizerAvailable ? t(lang, "eqConnectedNote") : t(lang, "eqUnavailableNote")}
+    >
+      <div className="stack">
+        <SecimIzgarasi
+          sutun={2}
+          etiket={t(lang, "equalizer")}
+          secenekler={audio.eqProfiles.map((p) => ({ deger: p.id, etiket: p.name }))}
+          deger={activeProfile.id}
+          onSec={handleSelectProfile}
+        />
+        <div className="inline-row">
+          <Dugme simge={RotateCcw} onClick={() => void saveEqProfile(activeProfile.id, new Array(10).fill(0)).then(onAudioChange)}>
+            {t(lang, "eqFlat")}
+          </Dugme>
         </div>
-
-        <p className={audio.equalizerAvailable ? "note-ok" : "muted"}>
-          {audio.equalizerAvailable ? t(lang, "eqConnectedNote") : t(lang, "eqUnavailableNote")}
-        </p>
-
         <div className="eq-grid">
           {activeProfile.bands.map((db, idx) => (
             <div key={EQ_LABELS[idx]} className="eq-band">
@@ -90,6 +88,6 @@ export const EqPanel: React.FC<Props> = ({ lang, audio, onAudioChange }) => {
           ))}
         </div>
       </div>
-    </div>
+    </AyarBolumu>
   );
 };

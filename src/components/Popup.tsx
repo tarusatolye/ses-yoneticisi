@@ -3,7 +3,7 @@ import logoUrl from "../assets/ses-yoneticisi.svg";
 import { Mic, MicOff, Settings, Speaker, Volume2, VolumeX, type LucideIcon } from "lucide-react";
 import { openSettings, resizePopup, saveEqProfile, setInputVolume, setMasterVolume, setSessionVolume } from "../api/tauri";
 import { t } from "../i18n";
-import { BosDurum, Dugme, SimgeDugmesi, UygulamaKabugu } from "./ayarlar";
+import { AyarBolumu, BosDurum, Dugme, SecimIzgarasi, SimgeDugmesi, UygulamaKabugu } from "./ayarlar";
 import type { AudioAppSession, AudioState, EqProfile, SesSettings } from "../types/ses";
 
 const dolu = (v: number) => ({ "--kaydirici-dolu": `${v}%` }) as React.CSSProperties;
@@ -52,7 +52,10 @@ export const Popup: React.FC<Props> = ({ settings, audio, onAudioChange, yeniSur
     );
     void setSessionVolume(id, volume, muted);
   };
-  const profilSec = (p: EqProfile) => void saveEqProfile(p.id, p.bands).then(onAudioChange);
+  const profilSec = (id: string) => {
+    const p = audio.eqProfiles.find((x: EqProfile) => x.id === id);
+    if (p) void saveEqProfile(p.id, p.bands).then(onAudioChange);
+  };
 
   const satir = (
     ad: string, simge: LucideIcon, deger: number, sessiz: boolean,
@@ -76,18 +79,17 @@ export const Popup: React.FC<Props> = ({ settings, audio, onAudioChange, yeniSur
   return (
     <div ref={kabuk} className="ses-kabuk-kok">
       <UygulamaKabugu
-        kip="kompakt" uygulama={t(lang, "appTitle")} simge={<img src={logoUrl} alt="" draggable={false} />} surum=""
+        surum={__APP_VERSION__} kip="kompakt" uygulama={t(lang, "appTitle")} simge={<img src={logoUrl} alt="" draggable={false} />}
         baslikSag={<SimgeDugmesi simge={Settings} etiket={t(lang, "openSettings")} onClick={() => void openSettings()} />}
       >
-        <div className="pop-card">
+        <AyarBolumu>
           {satir(t(lang, "masterVolume"), audio.masterMuted ? VolumeX : Volume2, audio.masterVolume, audio.masterMuted,
             () => master(audio.masterVolume, !audio.masterMuted), (v) => master(v, false), true)}
           {satir(t(lang, "micVolume"), audio.inputMuted ? MicOff : Mic, audio.inputVolume, audio.inputMuted,
             () => giris(audio.inputVolume, !audio.inputMuted), (v) => giris(v, false), true)}
-        </div>
+        </AyarBolumu>
 
-        <div className="pop-card">
-          <div className="pop-modes-head"><span>{t(lang, "appMixer")}</span></div>
+        <AyarBolumu baslik={t(lang, "appMixer")}>
           {audio.sessions.length === 0 ? (
             <BosDurum kompakt simge={Speaker} baslik={t(lang, "noSessionsTitle")} aciklama={t(lang, "noSessions")} />
           ) : (
@@ -98,23 +100,18 @@ export const Popup: React.FC<Props> = ({ settings, audio, onAudioChange, yeniSur
               </React.Fragment>
             )
           )}
-        </div>
+        </AyarBolumu>
 
         {audio.eqProfiles.length > 0 && (
           <div className="pop-modes">
             <div className="pop-modes-head"><span>{t(lang, "equalizer")}</span></div>
-            <div className="pop-mode-grid">
-              {audio.eqProfiles.map((p) => (
-                <button
-                  key={p.id} type="button"
-                  className={`tarus-button tarus-button-secondary${p.id === audio.activeEqProfileId ? " is-aktif" : ""}`}
-                  aria-pressed={p.id === audio.activeEqProfileId}
-                  onClick={() => profilSec(p)}
-                >
-                  {p.name}
-                </button>
-              ))}
-            </div>
+            <SecimIzgarasi
+              sutun={2}
+              etiket={t(lang, "equalizer")}
+              secenekler={audio.eqProfiles.map((p) => ({ deger: p.id, etiket: p.name }))}
+              deger={audio.activeEqProfileId}
+              onSec={profilSec}
+            />
           </div>
         )}
 

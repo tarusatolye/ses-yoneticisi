@@ -6,15 +6,8 @@
    tarus-atomik → app.css. */
 
 :root {
-  /* Uygulamaya özgü ölçüler (kabuk ölçeğinde karşılığı olmayanlar) */
-  --ses-kontrol-h: var(--sp-8);
-  --ses-cizgi: calc(var(--sp-1) / 4);
-  --ses-eq-yukseklik: calc(var(--sp-8) * 4);
   /* Uygulama rengi (marka.json: ses-yoneticisi.renk). Kit, ana pencere ve Ayarlar'da --accent'i buna bağlar. */
   --uygulama-renk: #F59E0B;
-  /* Tepsi açılır penceresi (standart: 340 genişlik; yükseklik içerikten; 100vh KULLANILMAZ, pencereyi kırpar) */
-  --ses-popup-genislik: calc(var(--sp-8) * 10 + var(--sp-5));
-  --ses-popup-azami: calc(var(--sp-8) * 27 + var(--sp-4));
 }
 
 html, body, #root { margin: 0; height: 100%; }
@@ -43,14 +36,6 @@ button { font-family: inherit; }
 .muted { color: var(--muted); font-size: var(--fs-sm); }
 .note-ok { color: var(--success-text, var(--success)); font-size: var(--fs-sm); margin: 0; }
 p { margin: 0; }
-.card {
-  background: var(--yuzey-kart);
-  border: var(--ses-cizgi) solid var(--bdr-2);
-  border-radius: var(--r-md);
-  padding: var(--sp-3) var(--sp-4);
-}
-.card-title { margin: 0; font-size: var(--fs-lg); color: var(--text); }
-.card-label { font-size: var(--fs-md); color: var(--text); }
 .tarus-badge { flex-shrink: 0; }
 
 /* ---- EQ ---- */
@@ -58,21 +43,13 @@ p { margin: 0; }
 .eq-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: var(--sp-2); padding-top: var(--sp-2); }
 .eq-band { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
 .eq-band .eq-slider {
-  writing-mode: vertical-lr; direction: rtl; height: var(--ses-eq-yukseklik);
+  writing-mode: vertical-lr; direction: rtl; height: calc(var(--sp-8) * 4);
   accent-color: var(--accent); cursor: pointer;
 }
 
-
-
-/* EQ profil düğmeleri: seçili olan vurgu tonu + metin rengi (birincil düğme metni parlak vurguda okunmaz) */
-.profil-btn.is-aktif { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
-
 /* ---- Açılır pencere (Monitör popup'ıyla aynı desen: kart + «Modlar» ızgarası) ---- */
-.ses-kabuk-kok { width: var(--ses-popup-genislik); max-height: var(--ses-popup-azami); overflow-y: auto; }
-.pop-card {
-  background: var(--yuzey-kart); border: var(--ses-cizgi) solid var(--bdr-2); border-radius: var(--r-md);
-  padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-3);
-}
+.ses-kabuk-kok { width: calc(var(--sp-8) * 10 + var(--sp-5)); max-height: calc(var(--sp-8) * 27 + var(--sp-4)); overflow-y: auto; }
+.ses-kabuk-kok .tarus-ayar-bolum-govde { gap: var(--sp-3); }
 .pop-row { display: flex; flex-direction: column; gap: var(--sp-2); }
 .pop-row-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .pop-title {
@@ -81,11 +58,9 @@ p { margin: 0; }
 }
 .pop-title.is-ince { font-weight: 400; }
 .pop-value { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--fs-sm); min-width: var(--sp-8); text-align: right; flex-shrink: 0; }
-/* Bölüm başlığı + 2 sütunlu eşit düğme ızgarası (Monitör «Modlar» ile birebir) */
+/* Bölüm başlığı (Monitör «Modlar» ile birebir); ızgara kitin SecimIzgarasi'dır */
 .pop-modes { display: flex; flex-direction: column; gap: var(--sp-2); }
 .pop-modes-head {
   display: flex; align-items: center; justify-content: space-between;
   font-size: var(--fs-xs); color: var(--muted); font-weight: 600;
 }
-.pop-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
-.pop-mode-grid .is-aktif { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }

@@ -66,11 +66,11 @@ export const AnaPencere: React.FC<Props> = ({ settings, audio, onAudioChange, on
 
   return (
     <UygulamaKabugu
+      surum={__APP_VERSION__}
       kip="tam"
       uygulama={t(lang, "appTitle")}
       simge={logo}
       yan={<YanMenu dil={lang} ogeler={ogeler} aktif={sayfa} onSec={setSayfa} />}
-      surum={__APP_VERSION__}
       onBaglanti={(u) => void openExternal(u)}
     >
       {sayfa === SAYFA_EQ && <EqPanel lang={lang} audio={audio} onAudioChange={onAudioChange} />}
