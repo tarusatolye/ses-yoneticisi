@@ -1,1 +1,1 @@
-{"default":{"identifier":"default","description":"Ana pencere ve Ayarlar penceresi: çekirdek + güncelleyici + yeniden başlatma","local":true,"windows":["main","settings"],"permissions":["core:default","updater:default","process:allow-restart"]}}
+{"default":{"identifier":"default","description":"Açılır pencere ve ana pencere: çekirdek + güncelleyici + yeniden başlatma","local":true,"windows":["main","pencere"],"permissions":["core:default","updater:default","process:allow-restart"]}}

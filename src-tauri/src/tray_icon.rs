@@ -6,7 +6,7 @@
 //! PNG'ler açılışta bir kez çözülür (önbellek); `set_icon` yalnız seviye (ya da Windows görev çubuğu teması)
 //! değişince, ana iş parçacığında çağrılır. `SES_TRAY_LOG=1` ile her güncellemenin zaman damgası stderr'e yazılır.
 
-use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::atomic::{AtomicI32, AtomicU64, AtomicU8, Ordering};
 use std::sync::OnceLock;
 use std::time::Instant;
 use tauri::image::Image;
@@ -92,6 +92,8 @@ struct Hazir {
 static ONBELLEK: OnceLock<Vec<Hazir>> = OnceLock::new();
 static APP: OnceLock<AppHandle> = OnceLock::new();
 static SON: AtomicU8 = AtomicU8::new(255); // seviye*2 + açık_çubuk; 255 = henüz yok
+static SON_YUZDE: AtomicI32 = AtomicI32::new(-1); // v | (muted << 8)
+static TITLE_SEQ: AtomicU64 = AtomicU64::new(0);
 static T0: OnceLock<Instant> = OnceLock::new();
 
 fn onbellek() -> &'static Vec<Hazir> {
@@ -119,14 +121,20 @@ fn log(ne: &str, s: Seviye) {
     }
 }
 
-/// Başlangıç simgesi ve seviyesi (tepsi kurulurken).
-pub fn baslangic_ikonu() -> (Image<'static>, Seviye) {
-    let s = audio_seviye().unwrap_or(Seviye::Yuksek);
-    (hazir(s, gorev_cubugu_acik()), s)
+pub fn ipucu_metni(v: i32, muted: bool) -> String {
+    let v = v.clamp(0, 100);
+    if muted {
+        format!("Ses Yöneticisi · Sessiz (%{})", v)
+    } else {
+        format!("Ses Yöneticisi · %{}", v)
+    }
 }
 
-fn audio_seviye() -> Option<Seviye> {
-    crate::audio::get_master().map(|(v, m)| seviye(v, m))
+/// Başlangıç simgesi, seviyesi ve ipucu metni (tepsi kurulurken).
+pub fn baslangic_ikonu() -> (Image<'static>, Seviye, String) {
+    let (v, m) = crate::audio::get_master().unwrap_or((50, false));
+    let s = seviye(v, m);
+    (hazir(s, gorev_cubugu_acik()), s, ipucu_metni(v, m))
 }
 
 fn uygula(app: &AppHandle, s: Seviye, acik: bool) {
@@ -142,9 +150,44 @@ fn uygula(app: &AppHandle, s: Seviye, acik: bool) {
     });
 }
 
-/// Seviye/sessiz bilgisi geldi: seviye değiştiyse simgeyi hemen günceller (her iş parçacığından çağrılabilir).
-pub fn guncelle(v: i32, muted: bool) {
+fn uygula_ipucu(app: &AppHandle, v: i32, muted: bool, baslik_goster: bool) {
+    let a2 = app.clone();
+    let tip = ipucu_metni(v, muted);
+    #[cfg(target_os = "macos")]
+    let seq = if baslik_goster {
+        TITLE_SEQ.fetch_add(1, Ordering::Relaxed) + 1
+    } else {
+        0
+    };
+    let _ = app.run_on_main_thread(move || {
+        let Some(tray) = a2.tray_by_id("main") else { return };
+        let _ = tray.set_tooltip(Some(&tip));
+        #[cfg(target_os = "macos")]
+        if baslik_goster {
+            let yazi = if muted { "Sessiz".to_string() } else { format!("{}%", v.clamp(0, 100)) };
+            let _ = tray.set_title(Some(&yazi));
+        }
+    });
+    #[cfg(target_os = "macos")]
+    if baslik_goster {
+        let a3 = app.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(1400));
+            if TITLE_SEQ.load(Ordering::Relaxed) == seq {
+                let a4 = a3.clone();
+                let _ = a3.run_on_main_thread(move || {
+                    if let Some(tray) = a4.tray_by_id("main") {
+                        let _ = tray.set_title(Some(""));
+                    }
+                });
+            }
+        });
+    }
+}
+
+fn guncelle_ic(v: i32, muted: bool, baslik_goster: bool) {
     let Some(app) = APP.get() else { return };
+    let v = v.clamp(0, 100);
     let s = seviye(v, muted);
     let acik = gorev_cubugu_acik();
     let anahtar = s as u8 * 2 + acik as u8;
@@ -152,6 +195,20 @@ pub fn guncelle(v: i32, muted: bool) {
     if SON.swap(anahtar, Ordering::Relaxed) != anahtar {
         uygula(app, s, acik);
     }
+    let yuzde_anahtar = v | ((muted as i32) << 8);
+    if SON_YUZDE.swap(yuzde_anahtar, Ordering::Relaxed) != yuzde_anahtar || baslik_goster {
+        uygula_ipucu(app, v, muted, baslik_goster);
+    }
+}
+
+/// Seviye/sessiz bilgisi geldi: seviye değiştiyse simgeyi, yüzde değiştiyse ipucunu günceller.
+pub fn guncelle(v: i32, muted: bool) {
+    guncelle_ic(v, muted, false);
+}
+
+/// Tepsi üzerinde kaydırma ile ses değişti: ipucunu ve (macOS'ta) geçici başlık yüzdesini gösterir.
+pub fn guncelle_kaydirma(v: i32, muted: bool) {
+    guncelle_ic(v, muted, true);
 }
 
 /// Olay dinleyicilerini kurar. `ilk`: tepsi kurulurken gösterilen simgenin seviyesi.

@@ -103,7 +103,7 @@ pub fn baslat(app: AppHandle) {
             let sessiz = if yeni > 0 { false } else { muted };
             if yeni != v || sessiz != muted {
                 let _ = crate::audio::set_master_volume(yeni, sessiz);
-                crate::tray_icon::guncelle(yeni, sessiz); // simge aynı adımda güncellenir
+                crate::tray_icon::guncelle_kaydirma(yeni, sessiz); // simge, ipucu ve geçici % aynı adımda güncellenir
             }
         }
     });

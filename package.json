@@ -1,7 +1,7 @@
 {
   "name": "ses-yoneticisi",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Ses Yöneticisi — Sistem/uygulama ses mikseri, çıkış seçimi ve 10-bant ekolayzır uygulaması",
   "author": "Tarus <yazilim@tarus.tr>",
   "type": "module",

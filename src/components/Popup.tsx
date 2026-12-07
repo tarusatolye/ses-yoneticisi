@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from "react";
 import logoUrl from "../assets/ses-yoneticisi.svg";
 import { Mic, MicOff, Settings, Speaker, Volume2, VolumeX, type LucideIcon } from "lucide-react";
-import { openSettings, resizePopup, saveEqProfile, setInputVolume, setMasterVolume, setSessionVolume } from "../api/tauri";
+import { getAudioState, openSettings, resizePopup, saveEqProfile, setDefaultInputDevice, setDefaultOutputDevice, setInputVolume, setMasterVolume, setSessionVolume } from "../api/tauri";
 import { t } from "../i18n";
-import { AyarBolumu, BosDurum, Dugme, Kaydirici, SecimIzgarasi, SimgeDugmesi, UygulamaKabugu } from "./ayarlar";
+import { AyarBolumu, BosDurum, Dugme, Kaydirici, Secim, SecimIzgarasi, SimgeDugmesi, UygulamaKabugu } from "./ayarlar";
 import type { AudioAppSession, AudioState, EqProfile, SesSettings } from "../types/ses";
 
 interface Props {
@@ -54,6 +54,14 @@ export const Popup: React.FC<Props> = ({ settings, audio, onAudioChange, yeniSur
     const p = audio.eqProfiles.find((x: EqProfile) => x.id === id);
     if (p) void saveEqProfile(p.id, p.bands).then(onAudioChange);
   };
+  const cikisSec = (id: string) => {
+    onAudioChange((p) => (p ? { ...p, devices: p.devices.map((d) => ({ ...d, isDefault: d.id === id })) } : p));
+    void setDefaultOutputDevice(id).then(() => getAudioState().then(onAudioChange));
+  };
+  const girisCihazSec = (id: string) => {
+    onAudioChange((p) => (p ? { ...p, inputDevices: p.inputDevices.map((d) => ({ ...d, isDefault: d.id === id })) } : p));
+    void setDefaultInputDevice(id).then(() => getAudioState().then(onAudioChange));
+  };
 
   const satir = (
     ad: string, simge: LucideIcon, deger: number, sessiz: boolean,
@@ -83,8 +91,34 @@ export const Popup: React.FC<Props> = ({ settings, audio, onAudioChange, yeniSur
         <AyarBolumu>
           {satir(t(lang, "masterVolume"), audio.masterMuted ? VolumeX : Volume2, audio.masterVolume, audio.masterMuted,
             () => master(audio.masterVolume, !audio.masterMuted), (v) => master(v, false), true)}
+          {audio.devices.length > 0 && (
+            <div className="pop-row">
+              <div className="pop-row-head">
+                <span className="pop-title is-ince">{t(lang, "outputDevice")}</span>
+              </div>
+              <Secim
+                etiket={t(lang, "outputDevice")}
+                deger={audio.devices.find((d) => d.isDefault)?.id ?? audio.devices[0].id}
+                secenekler={audio.devices.map((d) => ({ value: d.id, label: d.name }))}
+                onDegis={cikisSec}
+              />
+            </div>
+          )}
           {satir(t(lang, "micVolume"), audio.inputMuted ? MicOff : Mic, audio.inputVolume, audio.inputMuted,
             () => giris(audio.inputVolume, !audio.inputMuted), (v) => giris(v, false), true)}
+          {audio.inputDevices.length > 0 && (
+            <div className="pop-row">
+              <div className="pop-row-head">
+                <span className="pop-title is-ince">{t(lang, "inputDevice")}</span>
+              </div>
+              <Secim
+                etiket={t(lang, "inputDevice")}
+                deger={audio.inputDevices.find((d) => d.isDefault)?.id ?? audio.inputDevices[0].id}
+                secenekler={audio.inputDevices.map((d) => ({ value: d.id, label: d.name }))}
+                onDegis={girisCihazSec}
+              />
+            </div>
+          )}
         </AyarBolumu>
 
         <AyarBolumu baslik={t(lang, "appMixer")}>

@@ -264,12 +264,12 @@ pub fn run() {
             let quit_item = MenuItem::with_id(app, "quit", quit_l, true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open_item, &quit_item])?;
 
-            let (ilk_ikon, ilk_seviye) = tray_icon::baslangic_ikonu();
+            let (ilk_ikon, ilk_seviye, ilk_ipucu) = tray_icon::baslangic_ikonu();
 
             let mut tray_builder = TrayIconBuilder::with_id("main")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
-                .tooltip("Ses Yöneticisi · Ses Mikseri & Ekolayzır");
+                .tooltip(&ilk_ipucu);
             #[cfg(target_os = "macos")]
             {
                 tray_builder = tray_builder.icon_templated(ilk_ikon);

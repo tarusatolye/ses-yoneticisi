@@ -55,8 +55,13 @@ p { margin: 0; }
 
 /* ---- Açılır pencere (Monitör popup'ıyla aynı desen: kart + «Modlar» ızgarası) ---- */
 .ses-kabuk-kok { width: calc(var(--sp-8) * 10 + var(--sp-5)); max-height: calc(var(--sp-8) * 27 + var(--sp-4)); overflow-y: auto; }
-.ses-kabuk-kok .tarus-ayar-bolum-govde { gap: var(--sp-3); }
-.pop-row { display: flex; flex-direction: column; gap: var(--sp-2); }
+.ses-kabuk-kok .tarus-kabuk.is-kompakt .tarus-kabuk-icerik { padding: var(--sp-1) var(--sp-2) var(--sp-2); gap: var(--sp-1); }
+.ses-kabuk-kok .tarus-ayar-bolum-bas { padding: var(--sp-2) var(--sp-3); }
+.ses-kabuk-kok .tarus-ayar-bolum-govde { padding: var(--sp-2) var(--sp-3); gap: var(--sp-2); }
+.ses-kabuk-kok .tarus-ayar-bolum-bas + .tarus-ayar-bolum-govde { padding-top: 0; }
+.ses-kabuk-kok .tarus-bos-durum.is-kompakt { padding: var(--sp-2); }
+.pop-row { display: flex; flex-direction: column; gap: var(--sp-1); }
+.pop-row .tarus-ayar-secim { width: 100%; }
 .pop-row-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .pop-title {
   display: inline-flex; align-items: center; gap: var(--sp-1); min-width: 0; color: var(--text);
@@ -65,7 +70,7 @@ p { margin: 0; }
 .pop-title.is-ince { font-weight: 400; }
 .pop-value { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--fs-sm); min-width: var(--sp-8); text-align: right; flex-shrink: 0; }
 /* Bölüm başlığı (Monitör «Modlar» ile birebir); ızgara kitin SecimIzgarasi'dır */
-.pop-modes { display: flex; flex-direction: column; gap: var(--sp-2); }
+.pop-modes { display: flex; flex-direction: column; gap: var(--sp-1); }
 .pop-modes-head {
   display: flex; align-items: center; justify-content: space-between;
   font-size: var(--fs-xs); color: var(--muted); font-weight: 600;
