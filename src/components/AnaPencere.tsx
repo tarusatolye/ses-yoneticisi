@@ -12,7 +12,7 @@ import { normalizeThemeId } from "../theme";
 import { checkForUpdate, downloadAndInstall, restart, type UpdateState } from "../updater";
 import type { AudioState, SesSettings } from "../types/ses";
 
-const REPO_URL = "https://github.com/tarusatolye/ses-yoneticisi";
+const REPO_URL = "https://github.com/tarusatolye/tSes";
 const TERMS_URL = `${REPO_URL}/blob/main/KULLANIM-SOZLESMESI.md`;
 const UCUNCU_TARAF: UcuncuTaraf[] = [
   { ad: "Tauri", lisans: "MIT / Apache-2.0", url: "https://github.com/tauri-apps/tauri" },

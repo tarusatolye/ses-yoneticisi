@@ -1,7 +1,7 @@
 import type { LanguageId } from "./types/ses";
 
 const TR: Record<string, string> = {
-  appTitle: "Ses Yöneticisi",
+  appTitle: "tSes",
   appSubtitle: "Sistem ses mikseri, çıkış cihazları ve ekolayzır",
   navMixer: "Ses Mikseri",
   openSettings: "Ayarlar",
@@ -30,7 +30,7 @@ const TR: Record<string, string> = {
 };
 
 const EN: Record<string, string> = {
-  appTitle: "Ses Yöneticisi",
+  appTitle: "tSes",
   appSubtitle: "System audio mixer, output switching, and equalizer",
   navMixer: "Audio Mixer",
   openSettings: "Settings",

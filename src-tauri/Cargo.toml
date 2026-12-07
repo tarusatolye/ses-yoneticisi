@@ -1,7 +1,7 @@
 [package]
 name = "ses-yoneticisi"
-version = "0.1.2"
-description = "Ses Yöneticisi - Sistem ve uygulama ses mikseri, çıkış seçimi ve 10-bant ekolayzır"
+version = "0.1.3"
+description = "tSes — Windows, macOS ve Linux için ses mikseri, çıkış seçimi ve 10-bant ekolayzır"
 authors = ["Tarus <yazilim@tarus.tr>"]
 edition = "2021"
 

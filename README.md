@@ -1,16 +1,16 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/afis-koyu.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/readme/afis-acik.svg">
-  <img alt="tarus Ses Yöneticisi — macOS ve Windows" src="docs/readme/afis-koyu.svg" width="100%">
+  <img alt="tarus tSes — macOS ve Windows" src="docs/readme/afis-koyu.svg" width="100%">
 </picture>
 
 <p align="center">
-  <a href="LICENSE"><img alt="Lisans: MIT" src="https://img.shields.io/github/license/tarusatolye/ses-yoneticisi?style=flat-square&color=c8b89a&labelColor=0c0b0a&label=lisans"></a>
+  <a href="LICENSE"><img alt="Lisans: MIT" src="https://img.shields.io/github/license/tarusatolye/tSes?style=flat-square&color=c8b89a&labelColor=0c0b0a&label=lisans"></a>
   <img alt="Platform: macOS ve Windows" src="https://img.shields.io/badge/platform-macOS%20%C2%B7%20Windows-c8b89a?style=flat-square&labelColor=0c0b0a">
-  <a href="https://github.com/tarusatolye/ses-yoneticisi/releases/latest"><img alt="Son sürüm" src="https://img.shields.io/github/v/release/tarusatolye/ses-yoneticisi?style=flat-square&color=c8b89a&labelColor=0c0b0a&label=s%C3%BCr%C3%BCm"></a>
+  <a href="https://github.com/tarusatolye/tSes/releases/latest"><img alt="Son sürüm" src="https://img.shields.io/github/v/release/tarusatolye/tSes?style=flat-square&color=c8b89a&labelColor=0c0b0a&label=s%C3%BCr%C3%BCm"></a>
 </p>
 
-**Ses Yöneticisi**, macOS ve Windows için sistem ana sesini, çıkış cihazını, (Windows'ta) uygulama bazlı ses mikserini ve 10 bantlı ekolayzırı sistem tepsisinden yöneten, Tauri 2 tabanlı hafif bir masaüstü uygulamasıdır.
+**tSes**, macOS ve Windows için sistem ana sesini, çıkış cihazını, (Windows'ta) uygulama bazlı ses mikserini ve 10 bantlı ekolayzırı sistem tepsisinden yöneten, Tauri 2 tabanlı hafif bir masaüstü uygulamasıdır.
 
 <table>
   <tr>
@@ -42,17 +42,17 @@
 
 ### ◢ Kurulum
 
-[**Son sürümü indir →**](https://github.com/tarusatolye/ses-yoneticisi/releases/latest)
+[**Son sürümü indir →**](https://github.com/tarusatolye/tSes/releases/latest)
 
 - **macOS:** indirdiğiniz paketi açıp uygulamayı *Uygulamalar* klasörüne sürükleyin. İmzasız bir sürümde Gatekeeper uyarı verirse uygulamaya sağ tıklayıp «Aç»ı seçin.
 - **Windows:** kurulum dosyasını çalıştırın. İmzasız bir sürümde SmartScreen uyarı verirse «Ek bilgi → Yine de çalıştır»ı seçin. Ekolayzır için [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) ayrıca kurulmalıdır.
 
-Uygulama içi «Güncellemeleri Denetle» yoktur; güncellemek için yeni sürümü indirip kurun. Sürümler `A.B.C` biçimindedir ve [Releases](https://github.com/tarusatolye/ses-yoneticisi/releases) sayfasında yayımlanır.
+Uygulama içi «Güncellemeleri Denetle» yoktur; güncellemek için yeni sürümü indirip kurun. Sürümler `A.B.C` biçimindedir ve [Releases](https://github.com/tarusatolye/tSes/releases) sayfasında yayımlanır.
 
 ### ◢ Komut satırı
 
 ```bash
-"Ses Yöneticisi.app/Contents/MacOS/ses-yoneticisi" --probe
+"tSes.app/Contents/MacOS/ses-yoneticisi" --probe
 ```
 
 `--probe` ana sesi, sessize alma durumunu, ekolayzır arka ucunu ile cihaz ve oturum sayısını tek satırda yazar. Bu uygulamada `--help` ve `--self-test` yoktur.
@@ -84,7 +84,7 @@ npm run tauri build
 <details>
 <summary><b>English</b></summary>
 
-**Ses Yöneticisi** (Volume Manager) is a lightweight Tauri 2 desktop app for macOS and Windows. From the system tray it manages the master volume, output device, a per-application volume mixer (Windows only) and a 10-band equalizer (Windows only, via Equalizer APO). Settings and profiles stay on your computer. Get it from [Releases](https://github.com/tarusatolye/ses-yoneticisi/releases/latest). MIT licensed.
+**tSes** (Volume Manager) is a lightweight Tauri 2 desktop app for macOS and Windows. From the system tray it manages the master volume, output device, a per-application volume mixer (Windows only) and a 10-band equalizer (Windows only, via Equalizer APO). Settings and profiles stay on your computer. Get it from [Releases](https://github.com/tarusatolye/tSes/releases/latest). MIT licensed.
 
 </details>
 

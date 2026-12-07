@@ -124,9 +124,9 @@ fn log(ne: &str, s: Seviye) {
 pub fn ipucu_metni(v: i32, muted: bool) -> String {
     let v = v.clamp(0, 100);
     if muted {
-        format!("Ses Yöneticisi · Sessiz (%{})", v)
+        format!("tSes · Sessiz (%{})", v)
     } else {
-        format!("Ses Yöneticisi · %{}", v)
+        format!("tSes · %{}", v)
     }
 }
 

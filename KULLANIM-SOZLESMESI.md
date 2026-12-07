@@ -1,11 +1,11 @@
-# Ses Yöneticisi Kullanım Sözleşmesi ve Sorumluluk Reddi
+# tSes Kullanım Sözleşmesi ve Sorumluluk Reddi
 
 Sürüm: 0.2.0 · Son güncelleme: 03.12.2026 · Yayımlayan: tarusatolye (Tarus) · İletişim: yazilim@tarus.tr
 
 > Bu metin bir taslaktır ve hukuki tavsiye değildir. Yayımlamadan önce bir avukata incelettirmeniz önerilir.
 
 ## 1. Kabul
-Ses Yöneticisi uygulamasını (bundan sonra "Uygulama") indirerek, kurarak veya kullanarak bu sözleşmeyi kabul etmiş olursunuz. Kabul etmiyorsanız Uygulamayı kullanmayın ve kaldırın.
+tSes uygulamasını (bundan sonra "Uygulama") indirerek, kurarak veya kullanarak bu sözleşmeyi kabul etmiş olursunuz. Kabul etmiyorsanız Uygulamayı kullanmayın ve kaldırın.
 
 ## 2. Lisans ve Kullanım Hakkı
 - Uygulama, depodaki `LICENSE` dosyasında belirtilen lisans koşullarıyla sunulur. Bu sözleşme ile `LICENSE` arasında çelişki olursa `LICENSE` geçerlidir.
@@ -13,10 +13,10 @@ Ses Yöneticisi uygulamasını (bundan sonra "Uygulama") indirerek, kurarak veya
 - "Tarus" adı, logosu ve imzası tarusatolye'ye aittir; izinsiz başkasına ait gibi kullanılamaz.
 
 ## 3. Uygulamaya Özgü Uyarılar
-- Ses Yöneticisi; ses seviyesini, uygulama ses karışımını ve 10-bant ekolayzırı değiştirir; EQ için APO/ses sürücüsü bileşenleri kullanabilir. Bazı ses sürücüleri veya donanımlar uyumsuz olabilir (ses kesilmesi, çatlama, cihaz listesinde sorun gibi).
+- tSes; ses seviyesini, uygulama ses karışımını ve 10-bant ekolayzırı değiştirir; EQ için APO/ses sürücüsü bileşenleri kullanabilir. Bazı ses sürücüleri veya donanımlar uyumsuz olabilir (ses kesilmesi, çatlama, cihaz listesinde sorun gibi).
 - Yüksek ses seviyesi ve aşırı EQ kazancı **işitme kaybına** ve hoparlör/kulaklık hasarına yol açabilir. Ayarları kademeli ve makul seviyelerde yapın; sonuçlar kullanıcıya aittir.
 - Uygulama kuralları (uygulamaya göre EQ) etkin pencereye göre ses ayarını otomatik değiştirir; beklenmedik ses değişimlerinden yayımlayan sorumlu değildir.
-- Ses Yöneticisi'ni toplantı, yayın veya güvenlik uyarısı gibi kritik durumlarda tek güvence olarak kullanmayın.
+- tSes'ni toplantı, yayın veya güvenlik uyarısı gibi kritik durumlarda tek güvence olarak kullanmayın.
 
 ## 4. "Olduğu Gibi" Sunum, Garanti Verilmemesi
 Uygulama **"olduğu gibi" ve "mevcut haliyle"** sunulur. Yayımlayan; belirli bir amaca uygunluk, kesintisiz veya hatasız çalışma, her donanım/sürücü/Windows sürümüyle uyumluluk dahil, açık ya da zımni hiçbir garanti vermez.
