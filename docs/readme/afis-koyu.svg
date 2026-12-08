@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340">
-  <title>tarus Ses Yöneticisi — macOS ve Windows</title>
+  <title>tSes — macOS ve Windows</title>
   <defs>
     <pattern id="ince" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(200,184,154,0.10)" stroke-width="1"/></pattern>
     <pattern id="kalin" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#ince)"/><path d="M100 0H0V100" fill="none" stroke="rgba(200,184,154,0.10)" stroke-width="1.6"/></pattern>
@@ -14,7 +14,7 @@
   <g transform="translate(64 64) scale(16)" color="#ffffff" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></g>
 </g>
   <text x="300" y="94" font-family="'Space Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="18" fill="#c8b89a" letter-spacing="3">tarus /</text>
-  <text x="296" y="168" font-family="'Space Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="62" font-weight="700" fill="#f7f5f0" letter-spacing="-2">Ses Yöneticisi</text>
+  <text x="296" y="168" font-family="'Space Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="62" font-weight="700" fill="#f7f5f0" letter-spacing="-2">tSes</text>
   <text x="300" y="222" font-family="'Space Mono','SFMono-Regular',Menlo,Consolas,monospace" font-size="22" fill="#c8b89a" letter-spacing="1">Tepsiden ses, tek tıkla.</text>
   <text x="300" y="256" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" fill="rgba(247,245,240,0.55)">Ana ses · çıkış cihazı · uygulama mikseri · 10 bantlı ekolayzır</text>
   <g font-family="'Space Mono','SFMono-Regular',Menlo,Consolas,monospace" fill="rgba(247,245,240,0.55)" font-size="11" letter-spacing="1">

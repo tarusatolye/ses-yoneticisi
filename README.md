@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/afis-koyu.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/readme/afis-acik.svg">
-  <img alt="tarus tSes — macOS ve Windows" src="docs/readme/afis-koyu.svg" width="100%">
+  <img alt="tSes — macOS ve Windows" src="docs/readme/afis-koyu.svg" width="100%">
 </picture>
 
 <p align="center">
@@ -84,7 +84,7 @@ npm run tauri build
 <details>
 <summary><b>English</b></summary>
 
-**tSes** (Volume Manager) is a lightweight Tauri 2 desktop app for macOS and Windows. From the system tray it manages the master volume, output device, a per-application volume mixer (Windows only) and a 10-band equalizer (Windows only, via Equalizer APO). Settings and profiles stay on your computer. Get it from [Releases](https://github.com/tarusatolye/tSes/releases/latest). MIT licensed.
+**tSes** is a lightweight Tauri 2 desktop app for macOS and Windows. From the system tray it manages the master volume, output device, a per-application volume mixer (Windows only) and a 10-band equalizer (Windows only, via Equalizer APO). Settings and profiles stay on your computer. Get it from [Releases](https://github.com/tarusatolye/tSes/releases/latest). MIT licensed.
 
 </details>
 
