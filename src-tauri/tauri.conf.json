@@ -51,6 +51,15 @@
     }
   },
   "bundle": {
+    "publisher": "tarusatolye",
+    "licenseFile": "license.txt",
+    "windows": {
+      "nsis": {
+        "languages": ["Turkish", "English"],
+        "installMode": "perMachine",
+        "installerHooks": "installer-hooks.nsh"
+      }
+    },
     "active": true,
     "targets": "all",
     "icon": [
@@ -69,7 +78,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY2OEFEMEI0NEU2OUVDODYKUldTRzdHbE90TkNLOW9zS2YvU0xIQndXSjB3U3VNVVVoMUNUREpPejZJQ2xVWEhQRVJlQ3NEbmsK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNFRTZDOERFNUY0OTlCRkEKUldUNm0wbGYzc2ptUGp1NFZYOHZCUHhFYmI5a3U0QWtNNGtEYnJxVEd5OHZpR0pZLzVsT2NaZlIK",
       "endpoints": [
         "https://github.com/tarusatolye/tSes/releases/latest/download/latest.json"
       ]

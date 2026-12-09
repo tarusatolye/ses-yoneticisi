@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.4",
   "description": "tSes — Windows, macOS ve Linux için ses mikseri, çıkış seçimi ve 10-bant ekolayzır",
-  "author": "Tarus <yazilim@tarus.tr>",
+  "author": "tarusatolye <yazilim@tarus.tr>",
   "type": "module",
   "scripts": {
     "dev": "vite",
