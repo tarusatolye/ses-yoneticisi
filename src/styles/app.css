@@ -85,7 +85,7 @@ p { margin: 0; }
 .pop-aygit-menu {
   position: absolute; left: 0; bottom: calc(100% + var(--sp-1)); z-index: 5; min-width: 100%; width: max-content; max-width: calc(var(--sp-8) * 8);
   max-height: calc(var(--sp-8) * 5); overflow-y: auto; padding: var(--sp-1);
-  background: var(--card, Canvas); border: 1px solid var(--bdr-3); border-radius: var(--r-sm); box-shadow: 0 6px 16px rgb(0 0 0 / 0.35);
+  background: linear-gradient(var(--ovl-4), var(--ovl-4)), Canvas; background-color: Canvas; border: 1px solid var(--bdr-3); border-radius: var(--r-sm); box-shadow: 0 6px 16px rgb(0 0 0 / 0.35);
 }
 .pop-aygit-menu button {
   display: block; width: 100%; padding: var(--sp-1) var(--sp-2); border: 0; border-radius: var(--r-xs); background: transparent;
