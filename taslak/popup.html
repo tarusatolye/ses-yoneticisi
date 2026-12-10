@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="tr" class="theme-karanlik platform-win" style="color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<title>tSes popup taslağı</title>
+<link rel="stylesheet" href="../src/styles/tarus-taban.css">
+<link rel="stylesheet" href="../src/styles/tarus.css">
+<link rel="stylesheet" href="../src/styles/tarus-bilesen.css">
+<link rel="stylesheet" href="../src/styles/tarus-tema-yamasi.css">
+<link rel="stylesheet" href="../src/styles/tarus-atomik.css">
+<link rel="stylesheet" href="../src/styles/tarus-masaustu-ayarlar.css">
+<link rel="stylesheet" href="../src/styles/app.css">
+<style>
+  body { background: var(--bg); color: var(--text); display: flex; gap: 32px; padding: 24px; align-items: flex-start; height: auto; }
+  .ornek { display: flex; flex-direction: column; gap: 8px; color: #aaa; font: 12px system-ui; }
+  /* ---- Yeni popup ---- */
+  .ses-kabuk-kok { max-height: none; overflow: visible; }
+  .ses-kabuk-kok .tarus-kabuk { max-height: calc(100vh - 80px); }
+  .ses-kabuk-kok .tarus-kabuk-govde, .ses-kabuk-kok .tarus-kabuk-icerik { min-height: 0; }
+  /* Kaydırılan yalnız uygulama listesi; üst ve alt sabit */
+  .mix-liste { max-height: calc(var(--sp-8) * 7); overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-1); scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--bdr-2, #555) transparent; }
+  .mix-ara { width: 100%; }
+  .mix-ara input { width: 100%; height: var(--sp-7, 28px); padding: 0 var(--sp-2); border-radius: var(--r-sm); border: 1px solid var(--bdr-1, #444); background: transparent; color: var(--text); font: inherit; font-size: var(--fs-sm); }
+  .mix-satir { display: grid; grid-template-columns: 28px 88px 1fr 36px; align-items: center; gap: var(--sp-2); min-height: 28px; }
+  .mix-satir .ad { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); color: var(--text); }
+  .mix-satir .pop-value { min-width: 0; }
+  .mix-bas { display: flex; justify-content: space-between; align-items: center; }
+  .mix-bas .say { color: var(--muted); font-size: var(--fs-xs); }
+  .tarus-kabuk.is-sistem { --text:#f3f4f6; --muted:#9ca3af; --muted2:#c9ced6; --bdr-1:#ffffff14; --bdr-2:#ffffff1f; --bdr-3:#ffffff33; --ovl-3:#ffffff0f; --ovl-4:#ffffff1a; --input-bg:#ffffff0f; --yuzey-kart:#ffffff0f; background:#26262b; }
+  .aygit { display: inline-flex; align-items: center; gap: var(--sp-1); position: relative; }
+  .aygit-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; min-width: 200px; background: #2f2f35; border: 1px solid var(--bdr-3); border-radius: var(--r-sm); padding: 4px; box-shadow: 0 6px 16px #0008; }
+  .aygit-menu button { display: block; width: 100%; text-align: left; background: transparent; border: 0; color: var(--text); font: inherit; font-size: var(--fs-sm); padding: 6px 8px; border-radius: var(--r-xs); cursor: pointer; }
+  .aygit-menu button:hover, .aygit-menu button.is-aktif { background: var(--ovl-4); }
+  .aygit-duglar { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+  .aygit-duglar .aygit { display: block; min-width: 0; }
+  .aygit-duglar .tarus-ayar-dugme { width: 100%; flex-direction: column; align-items: flex-start; gap: 0; height: auto; padding: 6px 10px; text-align: left; }
+  .aygit-duglar .et { font-size: var(--fs-xs); color: var(--muted); }
+  .aygit-duglar .ad2 { font-size: var(--fs-sm); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .aygit-duglar .aygit-menu { right: auto; left: 0; min-width: 100%; top: auto; bottom: calc(100% + 4px); }
+</style>
+</head>
+<body>
+<div class="ornek"><span>A) Çok uygulama (14)</span><div id="a"></div></div>
+<div class="ornek"><span>B) Az uygulama (3)</span><div id="b"></div></div>
+
+<template id="sablon">
+<div class="ses-kabuk-kok">
+ <div class="tarus-kabuk is-kompakt is-sistem">
+  <header class="tarus-kabuk-baslik">
+    <div class="tarus-kabuk-marka-simge"></div>
+    <div class="tarus-kabuk-marka-ad">tSes</div>
+    <div class="tarus-kabuk-baslik-sag"><button class="tarus-ayar-dugme is-simge is-ikincil" title="Ayarlar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button></div>
+  </header>
+  <div class="tarus-kabuk-govde"><main class="tarus-kabuk-icerik">
+   <!-- SABİT ÜST: ana ses + mikrofon; aygıt seçimi satırdaki düğmeden açılır -->
+   <section class="tarus-ayar-bolum"><div class="tarus-ayar-bolum-govde">
+     <div class="pop-row"><div class="pop-row-head"><span class="pop-title"><button class="tarus-ayar-dugme is-simge is-ikincil" title="Sessize al"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button>Ana ses</span><span class="pop-value tarus-tabular">65%</span></div><input type="range" class="tarus-kaydirici" value="65"></div>
+     <div class="pop-row"><div class="pop-row-head"><span class="pop-title"><button class="tarus-ayar-dugme is-simge is-ikincil" title="Sessize al"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>Mikrofon</span><span class="pop-value tarus-tabular">80%</span></div><input type="range" class="tarus-kaydirici" value="80"></div>
+     <div class="aygit-duglar">
+       <span class="aygit"><button class="tarus-ayar-dugme is-ikincil" data-menu="Hoparlör (Realtek)|Kulaklık (USB)|HDMI (Monitör)"><span class="et">Çıkış</span><span class="ad2">Hoparlör (Realtek)</span></button></span>
+       <span class="aygit"><button class="tarus-ayar-dugme is-ikincil" data-menu="Mikrofon (Realtek)|Kulaklık mikrofonu (USB)"><span class="et">Giriş</span><span class="ad2">Mikrofon (Realtek)</span></button></span>
+     </div>
+   </div></section>
+   <!-- UYGULAMALAR: kendi kaydırma alanı -->
+   <section class="tarus-ayar-bolum">
+    <header class="tarus-ayar-bolum-bas"><div class="mix-bas"><h3 class="tarus-ayar-bolum-baslik">Uygulama sesleri</h3><span class="say"></span></div></header>
+    <div class="tarus-ayar-bolum-govde">
+      <label class="mix-ara" hidden><input type="search" placeholder="Uygulama ara"></label>
+      <div class="mix-liste"></div>
+    </div>
+   </section>
+   </main></div>
+ </div>
+</div>
+</template>
+
+<script>
+const adlar = ["Chrome","Spotify","Discord","Teams","Zoom","VLC","Firefox","OBS Studio","Steam","Edge","Slack","Telegram","WhatsApp","Foobar2000"];
+function kur(hedef, n) {
+  const k = document.getElementById('sablon').content.cloneNode(true);
+  const liste = k.querySelector('.mix-liste');
+  adlar.slice(0, n).forEach((ad, i) => {
+    const d = document.createElement('div'); d.className = 'mix-satir'; d.dataset.ad = ad.toLowerCase();
+    const v = 30 + (i * 17) % 70;
+    d.innerHTML = `<button class="tarus-ayar-dugme is-simge is-ikincil" title="Sessize al"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button><span class="ad" title="${ad}">${ad}</span><input type="range" class="tarus-kaydirici" value="${v}"><span class="pop-value tarus-tabular">${v}%</span>`;
+    liste.appendChild(d);
+  });
+  k.querySelector('.say').textContent = n + ' uygulama';
+  if (n > 6) k.querySelector('.mix-ara').hidden = false;
+  const ara = k.querySelector('.mix-ara input');
+  ara.addEventListener('input', () => { liste.querySelectorAll('.mix-satir').forEach(s => s.hidden = !s.dataset.ad.includes(ara.value.toLowerCase())); });
+  document.getElementById(hedef).appendChild(k);
+}
+kur('a', 14); kur('b', 3);
+document.addEventListener('click', e => {
+  document.querySelectorAll('.aygit-menu').forEach(m => m.remove());
+  const d = e.target.closest('[data-menu]'); if (!d) return;
+  e.stopPropagation();
+  const m = document.createElement('div'); m.className = 'aygit-menu';
+  d.dataset.menu.split('|').forEach((s, i) => { const b = document.createElement('button'); b.textContent = s; if (!i) b.className = 'is-aktif'; m.appendChild(b); });
+  d.parentElement.appendChild(m);
+});
+function doldur(r){ r.style.setProperty('--kaydirici-dolu', r.value + '%'); }
+document.addEventListener('input', e => { if (e.target.type === 'range') { doldur(e.target); const p = e.target.closest('.mix-satir,.pop-row'); const v = p && p.querySelector('.pop-value'); if (v) v.textContent = e.target.value + '%'; } });
+document.querySelectorAll('input[type=range]').forEach(doldur);
+</script>
+</body>
+</html>
